@@ -1,0 +1,1548 @@
+{
+  "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+  "dataset": "mle-sandbox-401920.data_platform",
+  "tables_found": 19,
+  "results": {
+    "blackmagic_design_hyper_deck_studio4k_pro_db_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8130-80d1-fb8da222b71a",
+        "status": "Operational",
+        "device_name": null,
+        "camera": [
+          {
+            "name": "BMC-002",
+            "id": "1eeed28d-3849-81b2-ae31-dc6a03d271a1",
+            "database_id": "1eeed28d-3849-81db-b29b-d5cbbe243757",
+            "database_name": "BlackmagicDesignStudio4KPROG2",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "software_version": null,
+        "uid": null,
+        "serial_number_integer": 11286151,
+        "ip_address": {
+          "text": "10.17.6.197",
+          "related_assets": []
+        },
+        "name": "BMHD-002",
+        "database_id": "1eeed28d-3849-8160-b0ef-d93829686369",
+        "database_name": "BlackmagicDesignHyperDeckStudio4KProDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "23eed28d-3849-8003-a75f-d1ea5b4a78d2",
+        "status": "Operational",
+        "device_name": {
+          "text": "HyperDeck Cam 3",
+          "related_assets": []
+        },
+        "camera": [
+          {
+            "name": "BMC-016",
+            "id": "23eed28d-3849-8064-a6be-c2af462aaac0",
+            "database_id": "1eeed28d-3849-81db-b29b-d5cbbe243757",
+            "database_name": "BlackmagicDesignStudio4KPROG2",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "software_version": {
+          "text": "8.5.2",
+          "related_assets": []
+        },
+        "uid": {
+          "text": "7c2e0d1c2b02",
+          "related_assets": []
+        },
+        "serial_number_integer": null,
+        "ip_address": {
+          "text": "10.17.25.104",
+          "related_assets": []
+        },
+        "name": "BMHD-016",
+        "database_id": "1eeed28d-3849-8160-b0ef-d93829686369",
+        "database_name": "BlackmagicDesignHyperDeckStudio4KProDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-817e-9aaf-c47fd6c0e8f5",
+        "status": "Operational",
+        "device_name": null,
+        "camera": [
+          {
+            "name": "BMC-003",
+            "id": "1eeed28d-3849-816b-b04e-e5f496d9e578",
+            "database_id": "1eeed28d-3849-81db-b29b-d5cbbe243757",
+            "database_name": "BlackmagicDesignStudio4KPROG2",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "software_version": null,
+        "uid": null,
+        "serial_number_integer": 11286185,
+        "ip_address": {
+          "text": "192.168.3.5",
+          "related_assets": []
+        },
+        "name": "BMHD-005",
+        "database_id": "1eeed28d-3849-8160-b0ef-d93829686369",
+        "database_name": "BlackmagicDesignHyperDeckStudio4KProDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "blackmagic_design_multiview16_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "22ded28d-3849-8066-acbf-fd8a1250798c",
+        "serial_number": null,
+        "model": "Blackmagic_Design_Multiview_16",
+        "status": "Operational",
+        "name": "BMMV-003",
+        "database_id": "1eeed28d-3849-8139-bd5c-c567cfe64088",
+        "database_name": "BlackmagicDesignMultiview16",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-81f8-83bd-f2d16a5c4afa",
+        "serial_number": 11409230,
+        "model": "Blackmagic_Design_Multiview_16",
+        "status": "Operational",
+        "name": "BMMV-001",
+        "database_id": "1eeed28d-3849-8139-bd5c-c567cfe64088",
+        "database_name": "BlackmagicDesignMultiview16",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "blackmagic_design_studio4kprog2_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-816b-b04e-e5f496d9e578",
+        "serial_number": 11546737,
+        "model": "Blackmagic_Studio_Camera_4k",
+        "last_edited_time_1": "2025-08-19T21:07:00.000Z",
+        "last_edited_by": "Aria Wright",
+        "created_time": {
+          "text": "October 23, 2024 12:53 PM",
+          "related_assets": []
+        },
+        "condition": "Good",
+        "status": "Working",
+        "show_as_in_use": true,
+        "show_as_available": false,
+        "name": "BMC-003",
+        "database_id": "1eeed28d-3849-81db-b29b-d5cbbe243757",
+        "database_name": "BlackmagicDesignStudio4KPROG2",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "23eed28d-3849-8064-a6be-c2af462aaac0",
+        "serial_number": 12096784,
+        "model": "Blackmagic_Studio_Camera_4k",
+        "last_edited_time_1": "2025-07-28T19:17:00.000Z",
+        "last_edited_by": "Jonathan Foster",
+        "created_time": null,
+        "condition": null,
+        "status": "Working",
+        "show_as_in_use": true,
+        "show_as_available": false,
+        "name": "BMC-016",
+        "database_id": "1eeed28d-3849-81db-b29b-d5cbbe243757",
+        "database_name": "BlackmagicDesignStudio4KPROG2",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-81b2-ae31-dc6a03d271a1",
+        "serial_number": 11337984,
+        "model": "Blackmagic_Studio_Camera_4k",
+        "last_edited_time_1": "2025-08-19T21:07:00.000Z",
+        "last_edited_by": "Aria Wright",
+        "created_time": {
+          "text": "October 23, 2024 12:53 PM",
+          "related_assets": []
+        },
+        "condition": "Good",
+        "status": "Working",
+        "show_as_in_use": true,
+        "show_as_available": false,
+        "name": "BMC-002",
+        "database_id": "1eeed28d-3849-81db-b29b-d5cbbe243757",
+        "database_name": "BlackmagicDesignStudio4KPROG2",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "collection_metadata_v6": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "total_episodes": 2,
+        "location": {
+          "model_name": "6th_floor_6_c3",
+          "model_id": "1eeed28d-3849-8131-9db9-ee9fd12afe19",
+          "database_name": "EngOpsLocations",
+          "database_id": "1eeed28d-3849-81f1-82e8-e05beb442183",
+          "directory_name": "EngOpsDirectory",
+          "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+          "platform_name": "UtilityPlatform",
+          "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+        },
+        "src_uri": [
+          {
+            "key": "lsantos/additional_logging",
+            "value": "https://github.com/bdaiinstitute/metagen.git@c618a60e50349c61c73bd4ee87d88ce90b646bda"
+          }
+        ],
+        "docker_info": [],
+        "project": null,
+        "structured_assets": [
+          {
+            "model_name": "push",
+            "model_id": "211ed28d-3849-8132-b90d-c233657a1886",
+            "database_name": "RobotSkillsDatabase",
+            "database_id": "211ed28d-3849-8020-b98f-c1d90202311c",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "UtilityPlatform",
+            "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+          },
+          {
+            "model_name": "sweep",
+            "model_id": "211ed28d-3849-8160-8244-f69beb021e2f",
+            "database_name": "RobotSkillsDatabase",
+            "database_id": "211ed28d-3849-8020-b98f-c1d90202311c",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "UtilityPlatform",
+            "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+          },
+          {
+            "model_name": "pick",
+            "model_id": "211ed28d-3849-8119-8561-db031c2032a8",
+            "database_name": "RobotSkillsDatabase",
+            "database_id": "211ed28d-3849-8020-b98f-c1d90202311c",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "UtilityPlatform",
+            "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+          },
+          {
+            "model_name": "place",
+            "model_id": "211ed28d-3849-8101-95a9-faeeead8a4b6",
+            "database_name": "RobotSkillsDatabase",
+            "database_id": "211ed28d-3849-8020-b98f-c1d90202311c",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "UtilityPlatform",
+            "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+          },
+          {
+            "model_name": "unitree_3",
+            "model_id": "1eeed28d-3849-8121-9baf-e4e539c3a881",
+            "database_name": "UnitreeDB",
+            "database_id": "1eeed28d-3849-8101-b3cc-c5980e4ee84f",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "unitree_2",
+            "model_id": "1eeed28d-3849-8118-821e-c2a809445b32",
+            "database_name": "UnitreeDB",
+            "database_id": "1eeed28d-3849-8101-b3cc-c5980e4ee84f",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "VC-LCKSTD",
+            "model_id": "21fed28d-3849-808f-aee2-c6aba49a25cd",
+            "database_name": "ViconLockStudioDB",
+            "database_id": "21fed28d-3849-808c-bdac-dd2fa4e63194",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "BMMV-001",
+            "model_id": "1eeed28d-3849-81f8-83bd-f2d16a5c4afa",
+            "database_name": "BlackmagicDesignMultiview16",
+            "database_id": "1eeed28d-3849-8139-bd5c-c567cfe64088",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "BMMV-003",
+            "model_id": "22ded28d-3849-8066-acbf-fd8a1250798c",
+            "database_name": "BlackmagicDesignMultiview16",
+            "database_id": "1eeed28d-3849-8139-bd5c-c567cfe64088",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "BMHD-005",
+            "model_id": "1eeed28d-3849-817e-9aaf-c47fd6c0e8f5",
+            "database_name": "BlackmagicDesignHyperDeckStudio4KProDB",
+            "database_id": "1eeed28d-3849-8160-b0ef-d93829686369",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "BMHD-002",
+            "model_id": "1eeed28d-3849-8130-80d1-fb8da222b71a",
+            "database_name": "BlackmagicDesignHyperDeckStudio4KProDB",
+            "database_id": "1eeed28d-3849-8160-b0ef-d93829686369",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "BMHD-016",
+            "model_id": "23eed28d-3849-8003-a75f-d1ea5b4a78d2",
+            "database_name": "BlackmagicDesignHyperDeckStudio4KProDB",
+            "database_id": "1eeed28d-3849-8160-b0ef-d93829686369",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "Cherry",
+            "model_id": "1eeed28d-3849-8193-aa60-da64a25bc63f",
+            "database_name": "FrankaResearch3",
+            "database_id": "1eeed28d-3849-810c-ae1e-e15a30730aea",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "Apple",
+            "model_id": "1eeed28d-3849-8101-a02c-e80d92eed348",
+            "database_name": "FrankaResearch3",
+            "database_id": "1eeed28d-3849-810c-ae1e-e15a30730aea",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "Sap",
+            "model_id": "1eeed28d-3849-81e3-a000-e2804abde63f",
+            "database_name": "FrankaResearch3",
+            "database_id": "1eeed28d-3849-810c-ae1e-e15a30730aea",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "NetSwitch-004",
+            "model_id": "222ed28d-3849-80f6-ba24-f267c4190480",
+            "database_name": "NetworkSwitchesDB",
+            "database_id": "207ed28d-3849-80ba-91cc-cafebef77f71",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "NetSwitch-016",
+            "model_id": "23eed28d-3849-80da-a37d-c358d4448139",
+            "database_name": "NetworkSwitchesDB",
+            "database_id": "207ed28d-3849-80ba-91cc-cafebef77f71",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "UMI-HW-010",
+            "model_id": "22bed28d-3849-8158-88e3-e27e41ccbb76",
+            "database_name": "UMI",
+            "database_id": "22bed28d-3849-8022-a083-f17ff95b3bf7",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "UMI-HW-021",
+            "model_id": "22bed28d-3849-81a8-a787-cd9ee747e205",
+            "database_name": "UMI",
+            "database_id": "22bed28d-3849-8022-a083-f17ff95b3bf7",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "OAK-D-Pro-W-97-USB-001",
+            "model_id": "1eeed28d-3849-81b8-81d9-e450e3bf6c94",
+            "database_name": "OAKDProWUSBCOV9782",
+            "database_id": "1eeed28d-3849-8199-a543-d41a16cfff3e",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "OAK-D-Pro-W-97-USB-002",
+            "model_id": "1eeed28d-3849-8103-81e2-d52a10f985e5",
+            "database_name": "OAKDProWUSBCOV9782",
+            "database_id": "1eeed28d-3849-8199-a543-d41a16cfff3e",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "RQ-003",
+            "model_id": "200ed28d-3849-807c-9dba-f6ef56877585",
+            "database_name": "RobotiqDB",
+            "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "RQ-005",
+            "model_id": "206ed28d-3849-80d4-ade0-fda49bd24bab",
+            "database_name": "RobotiqDB",
+            "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "BMC-003",
+            "model_id": "1eeed28d-3849-816b-b04e-e5f496d9e578",
+            "database_name": "BlackmagicDesignStudio4KPROG2",
+            "database_id": "1eeed28d-3849-81db-b29b-d5cbbe243757",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "BMC-002",
+            "model_id": "1eeed28d-3849-81b2-ae31-dc6a03d271a1",
+            "database_name": "BlackmagicDesignStudio4KPROG2",
+            "database_id": "1eeed28d-3849-81db-b29b-d5cbbe243757",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "BMC-016",
+            "model_id": "23eed28d-3849-8064-a6be-c2af462aaac0",
+            "database_name": "BlackmagicDesignStudio4KPROG2",
+            "database_id": "1eeed28d-3849-81db-b29b-d5cbbe243757",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "RQ-004",
+            "model_id": "206ed28d-3849-8008-bd5c-c8062e3626a8",
+            "database_name": "RobotiqDB",
+            "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "RQ-001",
+            "model_id": "200ed28d-3849-805c-ad0d-e5dd4e20b2a8",
+            "database_name": "RobotiqDB",
+            "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "FT01",
+            "model_id": "237ed28d-3849-8040-b8dc-e12fa22b7756",
+            "database_name": "ForceTorqueSensorDB",
+            "database_id": "237ed28d-3849-8067-8210-d825fff92eef",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "FT02",
+            "model_id": "237ed28d-3849-80be-9f99-f4693401bbb7",
+            "database_name": "ForceTorqueSensorDB",
+            "database_id": "237ed28d-3849-8067-8210-d825fff92eef",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "FH-007",
+            "model_id": "200ed28d-3849-80ce-92e9-d752f6769575",
+            "database_name": "FrankaHandDB",
+            "database_id": "200ed28d-3849-80a1-a7ff-d8c63402fb7e",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "GP9-030",
+            "model_id": "1eeed28d-3849-8171-9636-f1c3068f1cce",
+            "database_name": "GoProDB",
+            "database_id": "1eeed28d-3849-81fc-adc9-d125d6c590f3",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "GP9-041",
+            "model_id": "1eeed28d-3849-8127-9648-cd073f9d742f",
+            "database_name": "GoProDB",
+            "database_id": "1eeed28d-3849-81fc-adc9-d125d6c590f3",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "ML-028",
+            "model_id": "1eeed28d-3849-81ad-99c3-f12bf0175f37",
+            "database_name": "MaxLensDB",
+            "database_id": "1eeed28d-3849-81d1-ba45-f5cacb3d7b1a",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "ML-039",
+            "model_id": "1eeed28d-3849-81c3-9afe-c71a96baa6bd",
+            "database_name": "MaxLensDB",
+            "database_id": "1eeed28d-3849-81d1-ba45-f5cacb3d7b1a",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "MM-11",
+            "model_id": "1eeed28d-3849-8133-8e3e-c6a72662747a",
+            "database_name": "MediaModDB",
+            "database_id": "1eeed28d-3849-81e7-bfaf-e9fd1d209f28",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          },
+          {
+            "model_name": "MM-22",
+            "model_id": "1eeed28d-3849-8119-8e9d-d51e7efd8432",
+            "database_name": "MediaModDB",
+            "database_id": "1eeed28d-3849-81e7-bfaf-e9fd1d209f28",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "unstructured_assets": [],
+        "task": {
+          "model_name": "tabletop_sweeping",
+          "model_id": "211ed28d-3849-81b8-9a78-f2fa441e5d8f",
+          "database_name": "RobotTasksDatabase",
+          "database_id": "211ed28d-3849-8076-a089-c0dfcc0fa6ca",
+          "directory_name": "EngOpsDirectory",
+          "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+          "platform_name": "UtilityPlatform",
+          "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+        },
+        "sim_data": false,
+        "collector": "lsantos",
+        "is_raw_data": true,
+        "dag_config": null,
+        "extra_data": null
+      }
+    ],
+    "eng_ops_locations_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8131-9db9-ee9fd12afe19",
+        "count_assets": [],
+        "floor": null,
+        "photo": [],
+        "assets": [],
+        "assets_in_use": null,
+        "total_assets": null,
+        "name": "6th_floor_6_c3",
+        "database_id": "1eeed28d-3849-81f1-82e8-e05beb442183",
+        "database_name": "EngOpsLocations",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "UtilityPlatform",
+        "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+      }
+    ],
+    "force_torque_sensor_db_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "237ed28d-3849-80be-9f99-f4693401bbb7",
+        "serial_number": {
+          "text": "FT59981",
+          "related_assets": []
+        },
+        "model_number": {
+          "text": "ATI 9105-NET-GAMMA",
+          "related_assets": []
+        },
+        "arm": [
+          {
+            "name": "Apple",
+            "id": "1eeed28d-3849-8101-a02c-e80d92eed348",
+            "database_id": "1eeed28d-3849-810c-ae1e-e15a30730aea",
+            "database_name": "FrankaResearch3",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "status": "In_Use",
+        "name": "FT02",
+        "database_id": "237ed28d-3849-8067-8210-d825fff92eef",
+        "database_name": "ForceTorqueSensorDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "237ed28d-3849-80be-9f99-f4693401bbb7",
+        "serial_number": {
+          "text": "FT59981",
+          "related_assets": []
+        },
+        "model_number": {
+          "text": "ATI 9105-NET-GAMMA",
+          "related_assets": []
+        },
+        "arm": [
+          {
+            "name": "Apple",
+            "id": "1eeed28d-3849-8101-a02c-e80d92eed348",
+            "database_id": "1eeed28d-3849-810c-ae1e-e15a30730aea",
+            "database_name": "FrankaResearch3",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "status": "In_Use",
+        "name": "FT02",
+        "database_id": "237ed28d-3849-8067-8210-d825fff92eef",
+        "database_name": "ForceTorqueSensorDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "237ed28d-3849-8040-b8dc-e12fa22b7756",
+        "serial_number": {
+          "text": "FT59983",
+          "related_assets": []
+        },
+        "model_number": {
+          "text": "ATI 9105-NET-GAMMA",
+          "related_assets": []
+        },
+        "arm": [
+          {
+            "name": "Cherry",
+            "id": "1eeed28d-3849-8193-aa60-da64a25bc63f",
+            "database_id": "1eeed28d-3849-810c-ae1e-e15a30730aea",
+            "database_name": "FrankaResearch3",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "status": "In_Use",
+        "name": "FT01",
+        "database_id": "237ed28d-3849-8067-8210-d825fff92eef",
+        "database_name": "ForceTorqueSensorDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "237ed28d-3849-8040-b8dc-e12fa22b7756",
+        "serial_number": {
+          "text": "FT59983",
+          "related_assets": []
+        },
+        "model_number": {
+          "text": "ATI 9105-NET-GAMMA",
+          "related_assets": []
+        },
+        "arm": [
+          {
+            "name": "Cherry",
+            "id": "1eeed28d-3849-8193-aa60-da64a25bc63f",
+            "database_id": "1eeed28d-3849-810c-ae1e-e15a30730aea",
+            "database_name": "FrankaResearch3",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "status": "In_Use",
+        "name": "FT01",
+        "database_id": "237ed28d-3849-8067-8210-d825fff92eef",
+        "database_name": "ForceTorqueSensorDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "franka_hand_db_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "200ed28d-3849-80ce-92e9-d752f6769575",
+        "multi_select": ["Large_Fin_Ray"],
+        "name": "FH-007",
+        "database_id": "200ed28d-3849-80a1-a7ff-d8c63402fb7e",
+        "database_name": "FrankaHandDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "franka_research3_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8193-aa60-da64a25bc63f",
+        "serial_number": {
+          "text": "290102-1324352",
+          "related_assets": []
+        },
+        "status": "Functional",
+        "model": "Franka_Research_3",
+        "robotiq_gripper": [
+          {
+            "name": "RQ-004",
+            "id": "206ed28d-3849-8008-bd5c-c8062e3626a8",
+            "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+            "database_name": "RobotiqDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "ethernet_ip": {
+          "text": "10.103.1.103",
+          "related_assets": []
+        },
+        "force_torque_sensor": [
+          {
+            "name": "FT01",
+            "id": "237ed28d-3849-8040-b8dc-e12fa22b7756",
+            "database_id": "237ed28d-3849-8067-8210-d825fff92eef",
+            "database_name": "ForceTorqueSensorDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "franka_hand_gripper": [],
+        "fw": "v5_7",
+        "wrist": false,
+        "shunk_gripper": [],
+        "name": "Cherry",
+        "database_id": "1eeed28d-3849-810c-ae1e-e15a30730aea",
+        "database_name": "FrankaResearch3",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8101-a02c-e80d92eed348",
+        "serial_number": null,
+        "status": "Functional",
+        "model": "Franka_Research_3",
+        "robotiq_gripper": [
+          {
+            "name": "RQ-001",
+            "id": "200ed28d-3849-805c-ad0d-e5dd4e20b2a8",
+            "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+            "database_name": "RobotiqDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "ethernet_ip": {
+          "text": "10.105.1.107",
+          "related_assets": []
+        },
+        "force_torque_sensor": [
+          {
+            "name": "FT02",
+            "id": "237ed28d-3849-80be-9f99-f4693401bbb7",
+            "database_id": "237ed28d-3849-8067-8210-d825fff92eef",
+            "database_name": "ForceTorqueSensorDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "franka_hand_gripper": [],
+        "fw": "v5_7",
+        "wrist": false,
+        "shunk_gripper": [],
+        "name": "Apple",
+        "database_id": "1eeed28d-3849-810c-ae1e-e15a30730aea",
+        "database_name": "FrankaResearch3",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-81e3-a000-e2804abde63f",
+        "serial_number": null,
+        "status": "Functional",
+        "model": "Franka_Research_3",
+        "robotiq_gripper": [],
+        "ethernet_ip": {
+          "text": "10.103.2.114",
+          "related_assets": []
+        },
+        "force_torque_sensor": [],
+        "franka_hand_gripper": [
+          {
+            "name": "FH-007",
+            "id": "200ed28d-3849-80ce-92e9-d752f6769575",
+            "database_id": "200ed28d-3849-80a1-a7ff-d8c63402fb7e",
+            "database_name": "FrankaHandDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "fw": "v5_7",
+        "wrist": false,
+        "shunk_gripper": [],
+        "name": "Sap",
+        "database_id": "1eeed28d-3849-810c-ae1e-e15a30730aea",
+        "database_name": "FrankaResearch3",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8193-aa60-da64a25bc63f",
+        "serial_number": {
+          "text": "290102-1324352",
+          "related_assets": []
+        },
+        "status": "Functional",
+        "model": "Franka_Research_3",
+        "robotiq_gripper": [
+          {
+            "name": "RQ-004",
+            "id": "206ed28d-3849-8008-bd5c-c8062e3626a8",
+            "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+            "database_name": "RobotiqDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "ethernet_ip": {
+          "text": "10.103.1.103",
+          "related_assets": []
+        },
+        "force_torque_sensor": [
+          {
+            "name": "FT01",
+            "id": "237ed28d-3849-8040-b8dc-e12fa22b7756",
+            "database_id": "237ed28d-3849-8067-8210-d825fff92eef",
+            "database_name": "ForceTorqueSensorDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "franka_hand_gripper": [],
+        "fw": "v5_7",
+        "wrist": false,
+        "shunk_gripper": [],
+        "name": "Cherry",
+        "database_id": "1eeed28d-3849-810c-ae1e-e15a30730aea",
+        "database_name": "FrankaResearch3",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8101-a02c-e80d92eed348",
+        "serial_number": null,
+        "status": "Functional",
+        "model": "Franka_Research_3",
+        "robotiq_gripper": [
+          {
+            "name": "RQ-001",
+            "id": "200ed28d-3849-805c-ad0d-e5dd4e20b2a8",
+            "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+            "database_name": "RobotiqDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "ethernet_ip": {
+          "text": "10.105.1.107",
+          "related_assets": []
+        },
+        "force_torque_sensor": [
+          {
+            "name": "FT02",
+            "id": "237ed28d-3849-80be-9f99-f4693401bbb7",
+            "database_id": "237ed28d-3849-8067-8210-d825fff92eef",
+            "database_name": "ForceTorqueSensorDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "franka_hand_gripper": [],
+        "fw": "v5_7",
+        "wrist": false,
+        "shunk_gripper": [],
+        "name": "Apple",
+        "database_id": "1eeed28d-3849-810c-ae1e-e15a30730aea",
+        "database_name": "FrankaResearch3",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "go_pro_db_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8127-9648-cd073f9d742f",
+        "bluetooth_id": null,
+        "mac_address": null,
+        "serial_number": {
+          "text": "C3441328195940",
+          "related_assets": []
+        },
+        "camera_name": {
+          "text": "GoPro9041",
+          "related_assets": []
+        },
+        "max_lens": [
+          {
+            "name": "ML-039",
+            "id": "1eeed28d-3849-81c3-9afe-c71a96baa6bd",
+            "database_id": "1eeed28d-3849-81d1-ba45-f5cacb3d7b1a",
+            "database_name": "MaxLensDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "model_type": ["GoPro_HERO_9_Black"],
+        "media_mod_db": [
+          {
+            "name": "MM-22",
+            "id": "1eeed28d-3849-8119-8e9d-d51e7efd8432",
+            "database_id": "1eeed28d-3849-81e7-bfaf-e9fd1d209f28",
+            "database_name": "MediaModDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "firmware": null,
+        "name": "GP9-041",
+        "database_id": "1eeed28d-3849-81fc-adc9-d125d6c590f3",
+        "database_name": "GoProDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8171-9636-f1c3068f1cce",
+        "bluetooth_id": null,
+        "mac_address": null,
+        "serial_number": {
+          "text": "C3441350477642",
+          "related_assets": []
+        },
+        "camera_name": {
+          "text": "GP50477642",
+          "related_assets": []
+        },
+        "max_lens": [
+          {
+            "name": "ML-028",
+            "id": "1eeed28d-3849-81ad-99c3-f12bf0175f37",
+            "database_id": "1eeed28d-3849-81d1-ba45-f5cacb3d7b1a",
+            "database_name": "MaxLensDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "model_type": ["GoPro_HERO_9_Black"],
+        "media_mod_db": [
+          {
+            "name": "MM-11",
+            "id": "1eeed28d-3849-8133-8e3e-c6a72662747a",
+            "database_id": "1eeed28d-3849-81e7-bfaf-e9fd1d209f28",
+            "database_name": "MediaModDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "firmware": null,
+        "name": "GP9-030",
+        "database_id": "1eeed28d-3849-81fc-adc9-d125d6c590f3",
+        "database_name": "GoProDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "max_lens_db_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-81c3-9afe-c71a96baa6bd",
+        "multi_select": ["Max_Lens"],
+        "name": "ML-039",
+        "database_id": "1eeed28d-3849-81d1-ba45-f5cacb3d7b1a",
+        "database_name": "MaxLensDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-81ad-99c3-f12bf0175f37",
+        "multi_select": ["Max_Lens"],
+        "name": "ML-028",
+        "database_id": "1eeed28d-3849-81d1-ba45-f5cacb3d7b1a",
+        "database_name": "MaxLensDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "media_mod_db_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8133-8e3e-c6a72662747a",
+        "serial_number": {
+          "text": "A1281325641993",
+          "related_assets": []
+        },
+        "compatible": ["GoPro_HERO_11_mini", "GoPro_HERO_9_Black"],
+        "name": "MM-11",
+        "database_id": "1eeed28d-3849-81e7-bfaf-e9fd1d209f28",
+        "database_name": "MediaModDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8119-8e9d-d51e7efd8432",
+        "serial_number": null,
+        "compatible": [],
+        "name": "MM-22",
+        "database_id": "1eeed28d-3849-81e7-bfaf-e9fd1d209f28",
+        "database_name": "MediaModDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "network_switches_db_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "222ed28d-3849-80f6-ba24-f267c4190480",
+        "password": null,
+        "poe_watts": 90,
+        "poe": {
+          "text": "POE++",
+          "related_assets": []
+        },
+        "sfp_ports": 2,
+        "username": null,
+        "mac_address": {
+          "text": "54:07:7D:0D:11:44",
+          "related_assets": []
+        },
+        "port_count": 12,
+        "managed": true,
+        "brand": "NETGEAR",
+        "serial_number": {
+          "text": "6VD93B5JA0143",
+          "related_assets": []
+        },
+        "model": "M4250_10G2XF_PoE__",
+        "ip_address": null,
+        "name": "NetSwitch-004",
+        "database_id": "207ed28d-3849-80ba-91cc-cafebef77f71",
+        "database_name": "NetworkSwitchesDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "23eed28d-3849-80da-a37d-c358d4448139",
+        "password": null,
+        "poe_watts": null,
+        "poe": null,
+        "sfp_ports": 4,
+        "username": null,
+        "mac_address": null,
+        "port_count": 24,
+        "managed": false,
+        "brand": "TPLINK",
+        "serial_number": null,
+        "model": "TL_SG3428X",
+        "ip_address": null,
+        "name": "NetSwitch-016",
+        "database_id": "207ed28d-3849-80ba-91cc-cafebef77f71",
+        "database_name": "NetworkSwitchesDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "oakd_pro_wusbcov9782_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8103-81e2-d52a10f985e5",
+        "status": "Available",
+        "model": "OAK_D_Pro_W_USB_C",
+        "name": "OAK-D-Pro-W-97-USB-002",
+        "database_id": "1eeed28d-3849-8199-a543-d41a16cfff3e",
+        "database_name": "OAKDProWUSBCOV9782",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-81b8-81d9-e450e3bf6c94",
+        "status": "Available",
+        "model": "OAK_D_Pro_W_USB_C",
+        "name": "OAK-D-Pro-W-97-USB-001",
+        "database_id": "1eeed28d-3849-8199-a543-d41a16cfff3e",
+        "database_name": "OAKDProWUSBCOV9782",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "robot_skills_database_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "211ed28d-3849-8101-95a9-faeeead8a4b6",
+        "description": null,
+        "name": "place",
+        "database_id": "211ed28d-3849-8020-b98f-c1d90202311c",
+        "database_name": "RobotSkillsDatabase",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "UtilityPlatform",
+        "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "211ed28d-3849-8119-8561-db031c2032a8",
+        "description": null,
+        "name": "pick",
+        "database_id": "211ed28d-3849-8020-b98f-c1d90202311c",
+        "database_name": "RobotSkillsDatabase",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "UtilityPlatform",
+        "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "211ed28d-3849-8132-b90d-c233657a1886",
+        "description": null,
+        "name": "push",
+        "database_id": "211ed28d-3849-8020-b98f-c1d90202311c",
+        "database_name": "RobotSkillsDatabase",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "UtilityPlatform",
+        "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "211ed28d-3849-8160-8244-f69beb021e2f",
+        "description": null,
+        "name": "sweep",
+        "database_id": "211ed28d-3849-8020-b98f-c1d90202311c",
+        "database_name": "RobotSkillsDatabase",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "UtilityPlatform",
+        "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+      }
+    ],
+    "robot_tasks_database_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "211ed28d-3849-81b8-9a78-f2fa441e5d8f",
+        "gripper_uni_or_bi": [],
+        "skills_db": [
+          {
+            "name": "push",
+            "id": "211ed28d-3849-8132-b90d-c233657a1886",
+            "database_id": "211ed28d-3849-8020-b98f-c1d90202311c",
+            "database_name": "RobotSkillsDatabase",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "UtilityPlatform",
+            "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+          },
+          {
+            "name": "sweep",
+            "id": "211ed28d-3849-8160-8244-f69beb021e2f",
+            "database_id": "211ed28d-3849-8020-b98f-c1d90202311c",
+            "database_name": "RobotSkillsDatabase",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "UtilityPlatform",
+            "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+          },
+          {
+            "name": "pick",
+            "id": "211ed28d-3849-8119-8561-db031c2032a8",
+            "database_id": "211ed28d-3849-8020-b98f-c1d90202311c",
+            "database_name": "RobotSkillsDatabase",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "UtilityPlatform",
+            "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+          },
+          {
+            "name": "place",
+            "id": "211ed28d-3849-8101-95a9-faeeead8a4b6",
+            "database_id": "211ed28d-3849-8020-b98f-c1d90202311c",
+            "database_name": "RobotSkillsDatabase",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "UtilityPlatform",
+            "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+          }
+        ],
+        "description": {
+          "text": "Sweep objects off the table",
+          "related_assets": []
+        },
+        "props": [],
+        "notes": null,
+        "name": "tabletop_sweeping",
+        "database_id": "211ed28d-3849-8076-a089-c0dfcc0fa6ca",
+        "database_name": "RobotTasksDatabase",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "UtilityPlatform",
+        "platform_id": "211ed28d3849805cb159c987f1b5d4ec"
+      }
+    ],
+    "robotiq_db_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "200ed28d-3849-805c-ad0d-e5dd4e20b2a8",
+        "finger_tips": ["Fin_Ray"],
+        "name": "RQ-001",
+        "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+        "database_name": "RobotiqDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "200ed28d-3849-805c-ad0d-e5dd4e20b2a8",
+        "finger_tips": ["Fin_Ray"],
+        "name": "RQ-001",
+        "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+        "database_name": "RobotiqDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "200ed28d-3849-807c-9dba-f6ef56877585",
+        "finger_tips": ["Fin_Ray"],
+        "name": "RQ-003",
+        "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+        "database_name": "RobotiqDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "206ed28d-3849-8008-bd5c-c8062e3626a8",
+        "finger_tips": ["Fin_Ray"],
+        "name": "RQ-004",
+        "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+        "database_name": "RobotiqDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "206ed28d-3849-80d4-ade0-fda49bd24bab",
+        "finger_tips": ["Fin_Ray"],
+        "name": "RQ-005",
+        "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+        "database_name": "RobotiqDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "206ed28d-3849-8008-bd5c-c8062e3626a8",
+        "finger_tips": ["Fin_Ray"],
+        "name": "RQ-004",
+        "database_id": "200ed28d-3849-8096-a708-d44798e4428c",
+        "database_name": "RobotiqDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "umi_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "22bed28d-3849-8158-88e3-e27e41ccbb76",
+        "finger_type": null,
+        "hardened": true,
+        "wide": true,
+        "model_type": "UMI_Hardened_Wide",
+        "gopro_db": [
+          {
+            "name": "GP9-030",
+            "id": "1eeed28d-3849-8171-9636-f1c3068f1cce",
+            "database_id": "1eeed28d-3849-81fc-adc9-d125d6c590f3",
+            "database_name": "GoProDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "name": "UMI-HW-010",
+        "database_id": "22bed28d-3849-8022-a083-f17ff95b3bf7",
+        "database_name": "UMI",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "22bed28d-3849-81a8-a787-cd9ee747e205",
+        "finger_type": null,
+        "hardened": true,
+        "wide": true,
+        "model_type": "UMI_Hardened_Wide",
+        "gopro_db": [
+          {
+            "name": "GP9-041",
+            "id": "1eeed28d-3849-8127-9648-cd073f9d742f",
+            "database_id": "1eeed28d-3849-81fc-adc9-d125d6c590f3",
+            "database_name": "GoProDB",
+            "directory_name": "EngOpsDirectory",
+            "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+            "platform_name": "ModelPlatform",
+            "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+          }
+        ],
+        "name": "UMI-HW-021",
+        "database_id": "22bed28d-3849-8022-a083-f17ff95b3bf7",
+        "database_name": "UMI",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "unitree_db_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8118-821e-c2a809445b32",
+        "status": "Operational",
+        "model": "Unitree",
+        "name": "unitree_2",
+        "database_id": "1eeed28d-3849-8101-b3cc-c5980e4ee84f",
+        "database_name": "UnitreeDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      },
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "1eeed28d-3849-8121-9baf-e4e539c3a881",
+        "status": "Operational",
+        "model": "Unitree",
+        "name": "unitree_3",
+        "database_id": "1eeed28d-3849-8101-b3cc-c5980e4ee84f",
+        "database_name": "UnitreeDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ],
+    "vicon_lock_studio_db_v1": [
+      {
+        "session_id": "2ebc5ee0-355c-4ca6-a6f3-2c3128bc0f95",
+        "id": "21fed28d-3849-808f-aee2-c6aba49a25cd",
+        "mac_address": {
+          "text": "00:00:37:40:09:40",
+          "related_assets": []
+        },
+        "ip": {
+          "text": "192.168.10.31",
+          "related_assets": []
+        },
+        "firmware": "Version_814",
+        "serial_number": {
+          "text": "VL2633",
+          "related_assets": []
+        },
+        "name": "VC-LCKSTD",
+        "database_id": "21fed28d-3849-808c-bdac-dd2fa4e63194",
+        "database_name": "ViconLockStudioDB",
+        "directory_name": "EngOpsDirectory",
+        "directory_id": "1eeed28d384980eca44ec093a2cd1556",
+        "platform_name": "ModelPlatform",
+        "platform_id": "1eeed28d3849813094adc5fe8b6d797b"
+      }
+    ]
+  }
+}
