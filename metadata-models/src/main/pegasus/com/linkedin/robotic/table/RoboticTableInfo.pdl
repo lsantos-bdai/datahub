@@ -1,0 +1,60 @@
+namespace com.linkedin.robotic.table
+
+/**
+ * Properties associated with a Robotic Table
+ */
+@Aspect = {
+  "name": "roboticTableInfo",
+  "autoRender": true
+}
+record RoboticTableInfo {
+  /**
+   * Display name of the table
+   */
+  @Searchable = {
+    "fieldType": "TEXT_PARTIAL",
+    "enableAutocomplete": true,
+    "fieldNameAliases": [ "_entityName" ]
+  }
+  displayName: string
+
+  /**
+   * Base name without version suffix
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD"
+  }
+  baseName: string
+
+  /**
+   * Current version of the table
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD"
+  }
+  currentVersion: string
+
+  /**
+   * Whether this table has a schema definition
+   */
+  @Searchable = {
+    "fieldType": "BOOLEAN"
+  }
+  hasSchema: boolean
+
+  /**
+   * Timestamp when table was last updated
+   */
+  @TimeseriesField = {}
+  lastUpdated: long
+
+  /**
+   * Path to schema in Google Cloud Storage
+   */
+  gcsPath: optional string
+
+  /**
+   * BigQuery table reference
+   */
+  bigqueryTable: optional string
+}

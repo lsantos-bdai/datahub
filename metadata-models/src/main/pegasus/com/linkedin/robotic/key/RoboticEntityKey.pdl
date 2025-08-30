@@ -1,0 +1,18 @@
+namespace com.linkedin.robotic.key
+
+/**
+ * Key for a Robotic Entity
+ */
+@Aspect = {
+  "name": "roboticEntityKey"
+}
+record RoboticEntityKey {
+  /**
+   * Unique identifier for the persistent entity
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD",
+    "enableAutocomplete": false
+  }
+  entityId: string
+}

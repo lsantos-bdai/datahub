@@ -1,0 +1,18 @@
+namespace com.linkedin.robotic.key
+
+/**
+ * Key for a Robotic Table
+ */
+@Aspect = {
+  "name": "roboticTableKey"
+}
+record RoboticTableKey {
+  /**
+   * Unique name of the table including version
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD",
+    "enableAutocomplete": true
+  }
+  tableName: string
+}

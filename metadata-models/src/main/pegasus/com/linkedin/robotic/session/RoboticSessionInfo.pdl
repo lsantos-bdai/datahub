@@ -1,0 +1,120 @@
+namespace com.linkedin.robotic.session
+
+import com.linkedin.common.CustomProperties
+
+/**
+ * Properties associated with a Robotic Session
+ */
+@Aspect = {
+  "name": "roboticSessionInfo",
+  "autoRender": true
+}
+record RoboticSessionInfo includes CustomProperties {
+  /**
+   * Display name of the session
+   */
+  @Searchable = {
+    "fieldType": "TEXT_PARTIAL",
+    "enableAutocomplete": true,
+    "fieldNameAliases": [ "_entityName" ]
+  }
+  displayName: string
+
+  /**
+   * Dataset identifier
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD"
+  }
+  dataset: string
+
+  /**
+   * Number of tables found in this session
+   */
+  @Searchable = {
+    "fieldType": "COUNT"
+  }
+  tablesFound: int
+
+  /**
+   * Total number of episodes in the session
+   */
+  @Searchable = {
+    "fieldType": "COUNT"
+  }
+  totalEpisodes: optional int
+
+  /**
+   * Collector identifier
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD",
+    "addToFilters": true
+  }
+  collector: optional string
+
+  /**
+   * Whether this is raw data
+   */
+  @Searchable = {
+    "fieldType": "BOOLEAN"
+  }
+  isRawData: optional boolean
+
+  /**
+   * Whether this is simulation data
+   */
+  @Searchable = {
+    "fieldType": "BOOLEAN"
+  }
+  simData: optional boolean
+
+  /**
+   * Task name associated with the session
+   */
+  @Searchable = {
+    "fieldType": "TEXT",
+    "queryByDefault": true
+  }
+  taskName: optional string
+
+  /**
+   * Task identifier
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD"
+  }
+  taskId: optional string
+
+  /**
+   * Location name where the session was collected
+   */
+  @Searchable = {
+    "fieldType": "TEXT",
+    "addToFilters": true
+  }
+  locationName: optional string
+
+  /**
+   * Location identifier
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD"
+  }
+  locationId: optional string
+
+  /**
+   * Description of the session
+   */
+  @Searchable = {
+    "fieldType": "TEXT",
+    "queryByDefault": true
+  }
+  description: optional string
+
+  /**
+   * Timestamp when the session was collected
+   */
+  @TimeseriesField = {}
+  collectedAt: long
+}

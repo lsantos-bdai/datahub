@@ -1,0 +1,17 @@
+source:
+  type: robotics-session
+  config:
+    data_path: "/home/lsantos/projects/datahub/datahub_testing/ingest_data"
+    platform: "robotics"
+    platform_instance: "dev"
+    batch_size: 100
+    include_lineage: true
+    include_properties: true
+    stateful_ingestion:
+      enabled: true
+
+sink:
+  type: datahub-rest
+  config:
+    server: "http://localhost:8080"
+    token: "${DATAHUB_TOKEN}"  # Optional, if authentication is enabled

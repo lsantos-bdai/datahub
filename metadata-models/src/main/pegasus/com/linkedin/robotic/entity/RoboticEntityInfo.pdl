@@ -1,0 +1,71 @@
+namespace com.linkedin.robotic.entity
+
+import com.linkedin.common.Urn
+
+/**
+ * Properties associated with a Robotic Entity
+ */
+@Aspect = {
+  "name": "roboticEntityInfo",
+  "autoRender": true
+}
+record RoboticEntityInfo {
+  /**
+   * Canonical name of the entity
+   */
+  @Searchable = {
+    "fieldType": "TEXT_PARTIAL",
+    "enableAutocomplete": true,
+    "boostScore": 10.0,
+    "fieldNameAliases": [ "_entityName" ]
+  }
+  canonicalName: string
+
+  /**
+   * Table name this entity belongs to
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD",
+    "addToFilters": true
+  }
+  tableName: string
+
+  /**
+   * Total number of sessions this entity appears in
+   */
+  @Searchable = {
+    "fieldType": "COUNT"
+  }
+  totalSessions: int
+
+  /**
+   * Total number of snapshots for this entity
+   */
+  @Searchable = {
+    "fieldType": "COUNT"
+  }
+  totalSnapshots: int
+
+  /**
+   * Timestamp when entity was first seen
+   */
+  @TimeseriesField = {}
+  firstSeen: long
+
+  /**
+   * Timestamp when entity was last seen
+   */
+  @TimeseriesField = {}
+  lastSeen: long
+
+  /**
+   * Snapshots of this entity across sessions
+   */
+  @Relationship = {
+    "/*": {
+      "name": "HasSnapshot",
+      "entityTypes": ["roboticAsset"]
+    }
+  }
+  snapshots: array[Urn] = []
+}

@@ -1,0 +1,78 @@
+namespace com.linkedin.robotic.asset
+
+import com.linkedin.common.Urn
+
+/**
+ * Properties associated with a Robotic Asset
+ */
+@Aspect = {
+  "name": "roboticAssetInfo",
+  "autoRender": true
+}
+record RoboticAssetInfo {
+  /**
+   * Name of the asset
+   */
+  @Searchable = {
+    "fieldType": "TEXT_PARTIAL",
+    "enableAutocomplete": true,
+    "fieldNameAliases": [ "_entityName" ]
+  }
+  name: string
+
+  /**
+   * Entity identifier this asset represents
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD"
+  }
+  entityId: string
+
+  /**
+   * Table name this asset belongs to
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD",
+    "addToFilters": true
+  }
+  tableName: string
+
+  /**
+   * Base table name without version
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD"
+  }
+  tableBaseName: string
+
+  /**
+   * Database name if applicable
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD",
+    "addToFilters": true
+  }
+  databaseName: optional string
+
+  /**
+   * Timestamp when the asset was captured
+   */
+  @TimeseriesField = {}
+  capturedAt: long
+
+  /**
+   * JSON string containing all dynamic properties
+   */
+  properties: string
+
+  /**
+   * References to other assets
+   */
+  @Relationship = {
+    "/*": {
+      "name": "ReferencesAsset",
+      "entityTypes": ["roboticAsset"]
+    }
+  }
+  assetReferences: optional array[Urn] = []
+}

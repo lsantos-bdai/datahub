@@ -1,0 +1,25 @@
+namespace com.linkedin.robotic.key
+
+/**
+ * Key for a Robotic Asset
+ */
+@Aspect = {
+  "name": "roboticAssetKey"
+}
+record RoboticAssetKey {
+  /**
+   * Unique identifier for the asset
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD"
+  }
+  assetId: string
+  
+  /**
+   * Session identifier this asset belongs to
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD"
+  }
+  sessionId: string
+}

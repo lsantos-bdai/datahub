@@ -1,0 +1,18 @@
+namespace com.linkedin.robotic.key
+
+/**
+ * Key for a Robotic Session
+ */
+@Aspect = {
+  "name": "roboticSessionKey"
+}
+record RoboticSessionKey {
+  /**
+   * Unique identifier for the robotic session
+   */
+  @Searchable = {
+    "fieldType": "KEYWORD",
+    "enableAutocomplete": false
+  }
+  sessionId: string
+}

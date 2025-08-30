@@ -714,6 +714,55 @@ entities:
     keyAspect: dataHubOpenAPISchemaKey
     aspects:
       - systemMetadata
+  - name: roboticSession
+    doc: Robotic session representing a collection point in time for robotic data
+    category: core
+    keyAspect: roboticSessionKey
+    aspects:
+      - roboticSessionInfo
+      - ownership
+      - globalTags
+      - glossaryTerms
+      - institutionalMemory
+      - dataPlatformInstance
+      - status
+      - browsePaths
+      - browsePathsV2
+      - upstreamLineage
+      - structuredProperties
+      - forms
+  - name: roboticAsset
+    doc: Robotic asset representing an immutable snapshot within a session
+    category: core
+    keyAspect: roboticAssetKey
+    aspects:
+      - roboticAssetInfo
+      - upstreamLineage
+      - browsePaths
+      - browsePathsV2
+      - structuredProperties
+      - forms
+  - name: roboticEntity
+    doc: Robotic entity representing persistent identity across sessions
+    category: core
+    keyAspect: roboticEntityKey
+    aspects:
+      - roboticEntityInfo
+      - upstreamLineage
+      - browsePaths
+      - browsePathsV2
+      - structuredProperties
+  - name: roboticTable
+    doc: Robotic table representing schema container with version management
+    category: core
+    keyAspect: roboticTableKey
+    aspects:
+      - roboticTableInfo
+      - schemaMetadata
+      - upstreamLineage
+      - browsePaths
+      - browsePathsV2
+      - structuredProperties
 events:
 plugins:
   aspectPayloadValidators:
