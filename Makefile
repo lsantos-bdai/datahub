@@ -1,0 +1,144 @@
+# DataHub Robotics Development Makefile
+# Simple commands for managing DataHub with Docker Compose
+
+.PHONY: help up down restart status logs clean
+
+# Variables
+COMPOSE_FILE := docker-compose.robotics.yml
+
+# Default target
+help:
+	@echo "DataHub Robotics Development"
+	@echo "============================"
+	@echo "Quick Commands:"
+	@echo "  make up       - Start DataHub services"
+	@echo "  make down     - Stop DataHub services"
+	@echo "  make restart  - Restart all services"
+	@echo "  make status   - Check service status"
+	@echo "  make logs     - Follow all logs"
+	@echo "  make clean    - Stop and remove all data"
+	@echo ""
+	@echo "Specific Logs:"
+	@echo "  make logs-gms      - Backend logs"
+	@echo "  make logs-frontend - Frontend logs"
+	@echo "  make logs-mysql    - Database logs"
+	@echo ""
+	@echo "Ingestion Commands:"
+	@echo "  make install  - Install robotics ingestion"
+	@echo "  make ingest   - Run robotics ingestion"
+	@echo "  make props    - Create structured properties"
+	@echo ""
+	@echo "Access DataHub at: http://localhost:9002"
+	@echo "Default login: datahub/datahub"
+
+# Start services
+up:
+	@echo "🚀 Starting DataHub services..."
+	@docker compose -f $(COMPOSE_FILE) up -d
+	@echo "⏳ Waiting for services to be ready (this may take 3-5 minutes)..."
+	@echo "   The datahub-upgrade service must complete first before GMS can start"
+	@sleep 30
+	@echo "✅ DataHub should be available at http://localhost:9002"
+	@echo "   Default credentials: datahub/datahub"
+
+# Stop services
+down:
+	@echo "🛑 Stopping DataHub services..."
+	@docker compose -f $(COMPOSE_FILE) down
+
+# Restart services
+restart:
+	@echo "🔄 Restarting DataHub services..."
+	@docker compose -f $(COMPOSE_FILE) restart
+
+# Check status
+status:
+	@echo "📊 Service Status:"
+	@docker compose -f $(COMPOSE_FILE) ps
+
+# View all logs
+logs:
+	@docker compose -f $(COMPOSE_FILE) logs -f
+
+# View specific service logs
+logs-gms:
+	@docker compose -f $(COMPOSE_FILE) logs -f datahub-gms
+
+logs-frontend:
+	@docker compose -f $(COMPOSE_FILE) logs -f datahub-frontend
+
+logs-mysql:
+	@docker compose -f $(COMPOSE_FILE) logs -f mysql
+
+logs-kafka:
+	@docker compose -f $(COMPOSE_FILE) logs -f kafka
+
+logs-es:
+	@docker compose -f $(COMPOSE_FILE) logs -f elasticsearch
+
+# Clean everything
+clean:
+	@echo "⚠️  WARNING: This will delete all DataHub data!"
+	@read -p "Are you sure? [y/N] " -n 1 -r; \
+	echo; \
+	if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
+		docker compose -f $(COMPOSE_FILE) down -v; \
+		echo "✅ All data removed"; \
+	else \
+		echo "❌ Cancelled"; \
+	fi
+
+# Install robotics ingestion
+install:
+	@echo "📦 Installing robotics ingestion package..."
+	@cd metadata-ingestion && \
+		source venv/bin/activate && \
+		pip install -e '.[robotics-session]'
+	@echo "✅ Installation complete"
+
+# Create structured properties
+props:
+	@echo "🏗️  Creating structured properties..."
+	@cd metadata-ingestion && \
+		source venv/bin/activate && \
+		python examples/robotics/create_structured_properties.py
+	@echo "✅ Properties created"
+
+# Run ingestion
+ingest:
+	@echo "🔄 Running robotics ingestion..."
+	@cd metadata-ingestion && \
+		source venv/bin/activate && \
+		datahub ingest -c examples/robotics/robotics_ingestion.yml
+	@echo "✅ Ingestion complete"
+
+# Quick health check
+health:
+	@echo "🏥 Health Check:"
+	@curl -s http://localhost:8080/health | python -m json.tool 2>/dev/null && echo "GMS: ✅" || echo "GMS: ❌"
+	@curl -s http://localhost:9002 > /dev/null 2>&1 && echo "Frontend: ✅" || echo "Frontend: ❌"
+
+# Pull latest images
+pull:
+	@echo "⬇️  Pulling latest DataHub images..."
+	@docker compose -f $(COMPOSE_FILE) pull
+
+# Quick setup - everything in one command
+quickstart: up
+	@echo "⏳ Waiting for DataHub to be fully ready..."
+	@sleep 60
+	@$(MAKE) install
+	@$(MAKE) props
+	@$(MAKE) ingest
+	@echo "🎉 Setup complete! Visit http://localhost:9002"
+
+# Alternative: Use DataHub CLI quickstart
+cli-quickstart:
+	@echo "🚀 Starting DataHub via CLI..."
+	@python3 -m pip install --upgrade acryl-datahub
+	@datahub docker quickstart
+
+# Alternative: Use gradle
+gradle-start:
+	@echo "🚀 Starting DataHub via Gradle..."
+	@./gradlew quickstart
