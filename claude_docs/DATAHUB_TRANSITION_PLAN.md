@@ -64,6 +64,24 @@ Relationships:
 
 ## 2. Target DataHub Architecture
 
+### Key Clarifications on Custom Entities and Structured Properties
+
+**Important Finding**: Custom entities in DataHub CAN support structured properties. This was confirmed through extensive research:
+
+1. **Structured Properties Work with Custom Entities**: The `structuredProperties` aspect can be attached to any entity type defined in entity-registry.yml, including custom entities.
+
+2. **Why We Got Errors**: The error "urn:li:entityType:roboticSession is invalid" occurred because:
+   - We tried to create structured properties targeting entities that didn't exist yet
+   - Custom entities must be registered in DataHub BEFORE creating structured properties for them
+   - This is a deployment order issue, not a fundamental limitation
+
+3. **Correct Approach**: 
+   - Use custom entities (roboticSession, roboticAsset, etc.) as originally planned
+   - Attach the `structuredProperties` aspect to them in entity-registry.yml
+   - Deploy custom entities first, then create structured properties
+
+4. **No Need for Dataset Workaround**: We don't need to map roboticSession to dataset entities as a workaround. Custom entities are the right approach.
+
 ### Core Transformation Mapping
 
 | Neo4j Concept | DataHub Equivalent | Implementation |
@@ -165,7 +183,7 @@ namespace com.robotic.metadata.key
 record RoboticAssetKey {
   @Searchable = { "fieldType": "KEYWORD" }
   assetId: string
-  
+
   @Searchable = { "fieldType": "KEYWORD" }
   sessionId: string
 }
@@ -301,6 +319,8 @@ record RoboticTableInfo {
 
 ```yaml
 # entity-registry.yml additions
+# IMPORTANT: The structuredProperties aspect CAN be attached to custom entities!
+# This was confirmed through research - DataHub supports structured properties on any entity type.
 entities:
   - name: roboticSession
     category: core
@@ -316,7 +336,7 @@ entities:
       - status
       - browsePaths
       - upstreamLineage
-      - structuredProperties
+      - structuredProperties  # ✓ Custom entities support this!
       - customProperties
 
   - name: roboticAsset
@@ -327,7 +347,7 @@ entities:
       - roboticAssetMetadata
       - upstreamLineage
       - browsePaths
-      - structuredProperties
+      - structuredProperties  # ✓ Custom entities support this!
       - customProperties
 
   - name: roboticEntity
@@ -400,17 +420,17 @@ class RoboticDataIngestion:
         self.schema_manager = SchemaManager()
         self.entity_resolver = EntityResolver()
         self.structured_props = StructuredPropertyRegistry()
-    
+
     async def ingest_pipeline(self):
         # Stage 1: Schema Registration
         await self.ingest_schemas()
-        
+
         # Stage 2: Session Processing
         await self.ingest_sessions()
-        
+
         # Stage 3: Asset Creation
         await self.create_assets()
-        
+
         # Stage 4: Relationship Building
         await self.build_relationships()
 ```
@@ -420,17 +440,17 @@ class RoboticDataIngestion:
 ```python
 async def ingest_schemas(self):
     """Fetch Avro schemas from GCS and create roboticTable entities"""
-    
+
     # Fetch from gs://schema-management-mle-sandbox-401920/bdai/ingestion/
     schemas = await self.schema_manager.fetch_all_schemas()
-    
+
     for schema_name, schema_data in schemas.items():
         # Examples: SpotDB.avsc, PropsDB.avsc, RobotTasksDatabase.avsc
         table_urn = f"urn:li:roboticTable:{schema_name}"
-        
+
         # NO structured properties for asset fields!
         # Asset properties will be stored as JSON and queried dynamically
-        
+
         # Emit table entity with Avro schema
         mcp = MetadataChangeProposalWrapper(
             entityUrn=table_urn,
@@ -444,7 +464,7 @@ async def ingest_schemas(self):
             )
         )
         self.datahub_client.emit_mcp(mcp)
-        
+
         # Attach Avro schema metadata for reference
         schema_mcp = MetadataChangeProposalWrapper(
             entityUrn=table_urn,
@@ -463,15 +483,15 @@ async def ingest_schemas(self):
 ```python
 async def ingest_sessions(self):
     """Process JSON session files"""
-    
+
     session_files = glob.glob("ingest_data/*.json")
-    
+
     for session_file in session_files:
         with open(session_file) as f:
             session_data = json.load(f)
-        
+
         session_urn = f"urn:li:roboticSession:{session_data['session_id']}"
-        
+
         # Create session entity
         session_info = RoboticSessionInfo(
             displayName=f"Session {session_data['session_id'][:8]}",
@@ -488,13 +508,13 @@ async def ingest_sessions(self):
             collectedAt=int(time.time() * 1000),
             customProperties=self.extract_custom_props(session_data)
         )
-        
+
         mcp = MetadataChangeProposalWrapper(
             entityUrn=session_urn,
             aspect=session_info
         )
         self.datahub_client.emit_mcp(mcp)
-        
+
         # Process assets in session
         await self.process_session_assets(session_data, session_urn)
 ```
@@ -504,10 +524,10 @@ async def ingest_sessions(self):
 ```python
 async def process_session_assets(self, session_data, session_urn):
     """Create asset entities from session data"""
-    
+
     for table_name, records in session_data.get('results', {}).items():
         table_urn = f"urn:li:roboticTable:{table_name}"
-        
+
         for record in records:
             # Resolve entity (persistent identity)
             entity_id = self.entity_resolver.resolve(
@@ -516,24 +536,24 @@ async def process_session_assets(self, session_data, session_urn):
                 asset_data=record
             )
             entity_urn = f"urn:li:roboticEntity:{entity_id}"
-            
+
             # Create asset (snapshot)
             asset_id = f"{record['id']}_{session_data['session_id']}"
             asset_urn = f"urn:li:roboticAsset:{asset_id}"
-            
+
             # Extract properties excluding system fields
             properties = {
                 k: v for k, v in record.items()
                 if not self.is_system_field(k)
             }
-            
+
             # Find references to other assets
             references = self.extract_references(record)
             reference_urns = [
                 f"urn:li:roboticAsset:{ref}_{session_data['session_id']}"
                 for ref in references
             ]
-            
+
             # Create asset entity
             asset_info = RoboticAssetInfo(
                 name=record.get('name', 'Unnamed'),
@@ -545,13 +565,13 @@ async def process_session_assets(self, session_data, session_urn):
                 properties=json.dumps(properties),
                 assetReferences=reference_urns
             )
-            
+
             mcp = MetadataChangeProposalWrapper(
                 entityUrn=asset_urn,
                 aspect=asset_info
             )
             self.datahub_client.emit_mcp(mcp)
-            
+
             # Create lineage
             await self.create_asset_lineage(
                 asset_urn, entity_urn, session_urn, table_urn
@@ -563,7 +583,7 @@ async def process_session_assets(self, session_data, session_urn):
 ```python
 async def create_asset_lineage(self, asset_urn, entity_urn, session_urn, table_urn):
     """Build lineage relationships"""
-    
+
     # Asset → Entity → Session → Table
     lineage = UpstreamLineage(
         upstreams=[
@@ -577,13 +597,13 @@ async def create_asset_lineage(self, asset_urn, entity_urn, session_urn, table_u
             )
         ]
     )
-    
+
     mcp = MetadataChangeProposalWrapper(
         entityUrn=asset_urn,
         aspect=lineage
     )
     self.datahub_client.emit_mcp(mcp)
-    
+
     # Similar for entity→session and session→table
 ```
 
@@ -640,19 +660,25 @@ record AssetCrossReferences {
 
 ### 7.1 Structured Properties (ONLY for collection_metadata)
 
+**IMPORTANT UPDATE**: Research confirms that custom entities CAN support structured properties. The `structuredProperties` aspect can be attached to any entity type in the entity-registry.yml, including custom entities. Our initial error "urn:li:entityType:roboticSession is invalid" occurred because we tried to create structured properties targeting entities that weren't registered yet, NOT because custom entities don't support structured properties.
+
 Create structured properties ONLY for collection_metadata fields, NOT for asset properties:
 
 ```python
 class StructuredPropertyManager:
     def register_collection_metadata_properties(self):
-        """Register structured properties ONLY for collection_metadata fields"""
+        """Register structured properties ONLY for collection_metadata fields
         
+        NOTE: These structured properties target custom entities (roboticSession).
+        The custom entities must be registered in DataHub BEFORE creating these properties.
+        """
+
         # These are the ONLY structured properties we create
         collection_properties = [
             {
                 "urn": "urn:li:structuredProperty:io.robotics.totalEpisodes",
                 "type": "NUMBER",
-                "entityTypes": ["roboticSession"],
+                "entityTypes": ["roboticSession"],  # Custom entity - must exist first!
                 "displayName": "Total Episodes",
                 "description": "Number of episodes in the session"
             },
@@ -692,7 +718,7 @@ class StructuredPropertyManager:
                 "description": "Whether this is raw unprocessed data"
             }
         ]
-        
+
         for prop in collection_properties:
             self.datahub_client.emit_structured_property(prop)
 ```
@@ -704,17 +730,17 @@ Store ALL asset properties as JSON for flexible schema-driven querying:
 ```python
 def extract_asset_properties(self, record, table_name):
     """Extract ALL asset properties as JSON based on Avro schema"""
-    
+
     # Examples of asset properties by table:
     # spot_db_v1: {"firmware": "v4_1_1", "serial_number": 40750020, "wifi_ip": {...}}
     # props_db_v1: {"color": ["mauve"], "material": ["Plastic"], "tags": [...]}
     # robot_tasks_database_v1: {"gripper_uni_or_bi": ["Bimanual"], ...}
-    
+
     properties = {}
     for key, value in record.items():
         if not self.is_system_field(key):  # Exclude id, database_id, etc.
             properties[key] = value
-    
+
     # Store as JSON string in asset's customProperties
     return json.dumps(properties)
 
@@ -746,7 +772,7 @@ extend type Query {
     sessionFilters: SessionFilter
     limit: Int = 100
   ): RoboticSessionConnection!
-  
+
   # Example usage:
   # findSessionsByAssetProperties(
   #   assetFilters: [
@@ -754,7 +780,7 @@ extend type Query {
   #     { tableName: "props_db_v1", property: "color", value: "mauve" }
   #   ]
   # )
-  
+
   # Session queries with collection_metadata filters
   roboticSessions(
     totalEpisodes: IntRange
@@ -764,23 +790,18 @@ extend type Query {
     taskModelName: String
     limit: Int = 100
   ): RoboticSessionConnection!
-  
+
   # Asset property discovery
   discoverAssetProperties(
     tableName: String!
   ): AssetPropertySchema!
-  
+
   # Property value aggregation for UI filters
   getPropertyValues(
     tableName: String!
     propertyPath: String!
   ): PropertyValueAggregation!
-  
-  # Generate BigQuery SQL from filters
-  generateBigQuerySQL(
-    assetFilters: [AssetPropertyFilter!]!
-    sessionFilters: SessionFilter
-  ): GeneratedQuery!
+
 }
 
 input AssetPropertyFilter {
@@ -826,34 +847,34 @@ type RoboticEntity {
 ### 8.3 Elasticsearch-Based Implementation (Recommended Route)
 
 ```java
-public class FindSessionsByAssetPropertiesResolver 
+public class FindSessionsByAssetPropertiesResolver
     implements DataFetcher<CompletableFuture<SessionSearchResult>> {
-    
+
     private final EntityClient entityClient;
     private final SearchClient searchClient;
     private final AssetPropertyCache cache;
-    
+
     @Override
     public CompletableFuture<SessionSearchResult> get(DataFetchingEnvironment env) {
         List<AssetPropertyFilter> filters = env.getArgument("assetFilters");
         Integer limit = env.getArgument("limit");
-        
+
         return CompletableFuture.supplyAsync(() -> {
             Set<String> matchingSessions = new HashSet<>();
-            
+
             for (AssetPropertyFilter filter : filters) {
                 // Step 1: Build search query for flattened properties
                 String searchQuery = buildPropertySearchQuery(filter);
-                
+
                 // Check cache first
                 String cacheKey = filter.getTableName() + ":" + searchQuery;
                 Set<String> cachedAssets = cache.getCachedAssets(cacheKey);
-                
+
                 if (cachedAssets != null) {
                     matchingSessions.addAll(getSessionsFromAssets(cachedAssets));
                     continue;
                 }
-                
+
                 // Step 2: Search Elasticsearch for matching assets
                 SearchResult assets = searchClient.searchAcrossEntities(
                     List.of("roboticAsset"),
@@ -861,9 +882,9 @@ public class FindSessionsByAssetPropertiesResolver
                     buildTableFilter(filter.getTableName()),
                     0, 1000
                 );
-                
+
                 Set<String> assetUrns = new HashSet<>();
-                
+
                 // Step 3: Additional filtering if needed for complex properties
                 for (SearchEntity asset : assets.getEntities()) {
                     if (requiresJsonParsing(filter)) {
@@ -876,29 +897,29 @@ public class FindSessionsByAssetPropertiesResolver
                         assetUrns.add(asset.getEntity());
                     }
                 }
-                
+
                 // Cache the results
                 cache.putAssets(cacheKey, assetUrns);
-                
+
                 // Step 4: Traverse to parent sessions via lineage
                 Set<String> sessions = traverseToSessions(assetUrns);
                 matchingSessions.addAll(sessions);
             }
-            
+
             // Step 5: Intersect results based on filter logic
             return buildSessionResult(matchingSessions, limit);
         });
     }
-    
+
     private String buildPropertySearchQuery(AssetPropertyFilter filter) {
         // For MVP: Use flattened key=value format
         // Properties stored as: "firmware=v4_1_1", "color=mauve"
         return String.format("%s=%s", filter.getProperty(), filter.getValue());
     }
-    
+
     private Set<String> traverseToSessions(Set<String> assetUrns) {
         Set<String> sessionUrns = new HashSet<>();
-        
+
         for (String assetUrn : assetUrns) {
             // Use DataHub's lineage API for traversal
             LineageResult lineage = entityClient.getLineage(
@@ -908,7 +929,7 @@ public class FindSessionsByAssetPropertiesResolver
                 1,  // depth - immediate parent only
                 100 // max results
             );
-            
+
             // Extract session URNs from lineage
             for (LineageRelationship rel : lineage.getRelationships()) {
                 if (isRoboticSession(rel.getEntity())) {
@@ -916,7 +937,7 @@ public class FindSessionsByAssetPropertiesResolver
                 }
             }
         }
-        
+
         return sessionUrns;
     }
 }
@@ -927,14 +948,14 @@ public class FindSessionsByAssetPropertiesResolver
 ```python
 def store_asset_with_flattened_properties(self, asset_data, table_name):
     """Store asset with flattened properties for Elasticsearch querying"""
-    
+
     # Original properties
     properties = {
         "firmware": "v4_1_1",
         "serial_number": 40750020,
         "wifi_ip": {"text": "10.17.30.67"}
     }
-    
+
     # Flatten for Elasticsearch (stored in customProperties)
     flattened = {
         "firmware=v4_1_1": "true",
@@ -942,12 +963,12 @@ def store_asset_with_flattened_properties(self, asset_data, table_name):
         "wifi_ip.text=10.17.30.67": "true",
         "properties": json.dumps(properties)  # Keep original for complex queries
     }
-    
+
     asset_mcp = MetadataChangeProposalWrapper(
         entityUrn=asset_urn,
         aspect=CustomProperties(customProperties=flattened)
     )
-    
+
     self.datahub_client.emit_mcp(asset_mcp)
 ```
 
@@ -977,18 +998,18 @@ export const roboticEntityRegistry: EntityRegistry = {
     icon: 'database',
     displayName: 'Robotic Session',
     collectionName: 'Robotic Sessions',
-    
+
     renderProfile: (urn: string) => <RoboticSessionProfile urn={urn} />,
     renderPreview: (urn: string) => <RoboticSessionPreview urn={urn} />,
     renderSearchResult: (data: any) => <RoboticSessionSearchResult {...data} />,
-    
+
     tabs: [
       { name: 'Overview', component: SessionOverviewTab },
       { name: 'Assets', component: SessionAssetsTab },
       { name: 'Lineage', component: SessionLineageTab },
       { name: 'Properties', component: SessionPropertiesTab }
     ],
-    
+
     sidebarSections: [
       { component: SessionMetadataSection },
       { component: SessionTagsSection },
@@ -1004,9 +1025,9 @@ export const roboticEntityRegistry: EntityRegistry = {
 // Custom session profile component
 export const RoboticSessionProfile: React.FC<{ urn: string }> = ({ urn }) => {
   const { data, loading } = useGetRoboticSession(urn);
-  
+
   if (loading) return <Spinner />;
-  
+
   return (
     <EntityProfile>
       <EntityHeader
@@ -1015,9 +1036,9 @@ export const RoboticSessionProfile: React.FC<{ urn: string }> = ({ urn }) => {
         titleRenderer={() => `Session ${data.sessionId.slice(0, 8)}`}
         subTitleRenderer={() => `${data.tablesFound} tables • ${data.totalEpisodes} episodes`}
       />
-      
+
       <EntityTabs tabs={roboticEntityRegistry.roboticSession.tabs} />
-      
+
       <EntitySidebar sections={roboticEntityRegistry.roboticSession.sidebarSections} />
     </EntityProfile>
   );
@@ -1032,7 +1053,7 @@ export const RoboticFilterPanel: React.FC = () => {
   const { structuredProperties } = useGetStructuredProperties({
     entityTypes: ['roboticAsset', 'roboticSession']
   });
-  
+
   return (
     <FilterSidebar>
       {structuredProperties.map(prop => (
@@ -1042,7 +1063,7 @@ export const RoboticFilterPanel: React.FC = () => {
           onFilterChange={handleFilterChange}
         />
       ))}
-      
+
       <CustomFilters>
         <DateRangeFilter field="collectedAt" />
         <LocationFilter field="locationName" />
@@ -1053,34 +1074,6 @@ export const RoboticFilterPanel: React.FC = () => {
 };
 ```
 
-### 9.5 BigQuery SQL Generator
-
-```typescript
-// SQL generation component
-export const BigQuerySQLGenerator: React.FC = () => {
-  const { filters, selectedTables } = useFilterContext();
-  const [generatedSQL, setGeneratedSQL] = useState('');
-  
-  const generateSQL = useCallback(() => {
-    const query = buildBigQuerySQL({
-      tables: selectedTables,
-      filters: filters,
-      joins: determineOptimalJoins(selectedTables),
-      projections: getKeyFields(selectedTables)
-    });
-    
-    setGeneratedSQL(query);
-  }, [filters, selectedTables]);
-  
-  return (
-    <SQLPreviewPanel>
-      <Button onClick={generateSQL}>Generate BigQuery SQL</Button>
-      <CodeBlock language="sql">{generatedSQL}</CodeBlock>
-      <CopyButton text={generatedSQL} />
-    </SQLPreviewPanel>
-  );
-};
-```
 
 ---
 
@@ -1158,7 +1151,7 @@ The entire system depends on this custom GraphQL resolver, implemented in phases
 public class GmsGraphQLEngine {
     private void configureQueryResolvers(RuntimeWiring.Builder builder) {
         builder.type("Query", typeWiring -> typeWiring
-            .dataFetcher("findSessionsByAssetProperties", 
+            .dataFetcher("findSessionsByAssetProperties",
                 new FindSessionsByAssetPropertiesResolver(
                     this.entityClient,
                     this.searchClient,
@@ -1175,14 +1168,14 @@ public class GmsGraphQLEngine {
 // Enhanced resolver with PostgreSQL for complex queries
 public class EnhancedAssetPropertyResolver extends FindSessionsByAssetPropertiesResolver {
     private final PostgresAssetPropertyService postgresService;
-    
+
     @Override
     protected Set<String> findMatchingAssets(AssetPropertyFilter filter) {
         if (isComplexQuery(filter)) {
             // Use PostgreSQL JSONB for complex queries
             return postgresService.queryByJsonProperty(
                 filter.getTableName(),
-                filter.getProperty(), 
+                filter.getProperty(),
                 filter.getOperator(),
                 filter.getValue()
             );
@@ -1200,14 +1193,14 @@ public class EnhancedAssetPropertyResolver extends FindSessionsByAssetProperties
 public class AssetPropertyCache {
     private final Cache<String, Set<String>> propertyToAssetsCache;
     private final Cache<String, String> assetToSessionCache;
-    
+
     public AssetPropertyCache() {
         this.propertyToAssetsCache = Caffeine.newBuilder()
             .maximumSize(10_000)
             .expireAfterWrite(5, TimeUnit.MINUTES)
             .recordStats()  // Enable metrics
             .build();
-            
+
         this.assetToSessionCache = Caffeine.newBuilder()
             .maximumSize(50_000)
             .expireAfterWrite(10, TimeUnit.MINUTES)
@@ -1221,16 +1214,34 @@ public class AssetPropertyCache {
 
 ## 11. Implementation Roadmap (Recommended Phased Approach)
 
+### Critical Implementation Order
+
+**IMPORTANT**: The order of operations matters to avoid errors:
+
+1. **First**: Create and register custom entities (roboticSession, roboticAsset, etc.)
+   - Define PDL schemas for custom entities
+   - Add entities to entity-registry.yml with `structuredProperties` aspect
+   - Build and deploy DataHub with custom entities
+   
+2. **Second**: Create structured properties targeting those entities
+   - Only after entities are registered can you create structured properties for them
+   - Otherwise you'll get "urn:li:entityType:roboticSession is invalid" errors
+
+3. **Third**: Begin data ingestion
+   - Custom entities and structured properties must exist before ingesting data
+
 ### Phase 1: MVP with Elasticsearch (Weeks 1-2)
 
 #### Tasks
 - [ ] Create PDL schema definitions for 4 custom entities
-- [ ] Register entities in entity-registry.yml
+- [ ] Register entities in entity-registry.yml (with structuredProperties aspect)
+- [ ] Build and deploy DataHub with custom entities
+- [ ] Verify custom entities are registered via GraphQL/REST API
+- [ ] Create structured properties for collection_metadata ONLY (after entities exist)
 - [ ] Implement property flattening during ingestion
 - [ ] Create Elasticsearch-based findSessionsByAssetProperties resolver
 - [ ] Build lineage traversal logic
 - [ ] Implement basic caching with Caffeine
-- [ ] Create structured properties for collection_metadata ONLY
 
 #### Deliverables
 - Working PDL models compiled and deployed
@@ -1300,7 +1311,6 @@ public class AssetPropertyCache {
 - [ ] Build dynamic filter UI components
 - [ ] Implement session discovery interface
 - [ ] Add property value autocomplete
-- [ ] Create BigQuery SQL export
 - [ ] Add saved searches functionality
 - [ ] Implement filter templates for common queries
 
@@ -1353,8 +1363,8 @@ CREATE GIN INDEX idx_properties ON asset_properties(properties);
 
 -- Example queries
 -- Find by exact match
-SELECT DISTINCT session_urn FROM asset_properties 
-WHERE table_name = 'spot_db_v1' 
+SELECT DISTINCT session_urn FROM asset_properties
+WHERE table_name = 'spot_db_v1'
 AND properties @> '{"firmware": "v4_1_1"}';
 
 -- Find by nested property
@@ -1373,13 +1383,13 @@ AND properties @? '$.color[*] ? (@ == "mauve")';
 @Component
 public class PostgresAssetSyncConsumer {
     private final JdbcTemplate jdbcTemplate;
-    
+
     @KafkaListener(topics = "MetadataChangeLog_Versioned_v1")
     public void syncToPostgres(ConsumerRecord<String, GenericRecord> record) {
         if (!isRoboticAsset(record)) return;
-        
+
         RoboticAssetInfo asset = parseAsset(record);
-        
+
         jdbcTemplate.update(
             "INSERT INTO asset_properties (urn, entity_urn, session_urn, table_name, properties) " +
             "VALUES (?, ?, ?, ?, ?::jsonb) " +
@@ -1400,20 +1410,20 @@ public class PostgresAssetSyncConsumer {
 @Component
 public class QueryPerformanceMonitor {
     private final MeterRegistry meterRegistry;
-    
+
     @Around("@annotation(MonitorQuery)")
     public Object monitorQuery(ProceedingJoinPoint joinPoint) throws Throwable {
         Timer.Sample sample = Timer.start(meterRegistry);
-        
+
         try {
             Object result = joinPoint.proceed();
-            
+
             // Record success metrics
             sample.stop(meterRegistry.timer("asset.query.duration",
                 "status", "success",
                 "method", joinPoint.getSignature().getName()
             ));
-            
+
             return result;
         } catch (Exception e) {
             // Record failure metrics
@@ -1462,7 +1472,7 @@ policies = [
         "actors": {"groups": ["robotic-data-viewers"]}
     },
     {
-        "type": "METADATA_POLICY", 
+        "type": "METADATA_POLICY",
         "name": "Robotic Data Editors",
         "resources": ["urn:li:roboticSession:*"],
         "privileges": ["EDIT_ENTITY", "EDIT_ENTITY_TAGS"],
@@ -1578,14 +1588,14 @@ public void testFindSessionsByAssetProperties() {
         new AssetPropertyFilter("spot_db_v1", "firmware", EQUALS, "v4_1_1"),
         new AssetPropertyFilter("props_db_v1", "color", CONTAINS, "mauve")
     );
-    
+
     DataFetchingEnvironment mockEnv = mock(DataFetchingEnvironment.class);
     when(mockEnv.getArgument("assetFilters")).thenReturn(filters);
     when(mockEnv.getArgument("limit")).thenReturn(100);
-    
+
     // When
     SessionSearchResult result = resolver.get(mockEnv).get();
-    
+
     // Then
     assertNotNull(result);
     assertTrue(result.getTotalCount() > 0);

@@ -180,3 +180,12 @@ This is a mandatory security guardrail - never disable or skip this test.
 - Python ingestion runs as a separate process/container from the backend
 - Use `@Nullable` annotations in Java and `Optional<>` types appropriately
 - Database migrations are handled by Flyway in `metadata-service/war/src/main/resources/db/`
+
+## Environment-Specific Notes
+
+- **Virtual Environment**: Always source `.venv` before running Python executables: `source /home/lsantos/projects/datahub/datahub/.venv/bin/activate`
+  - **Important**: Always activate the virtual environment BEFORE using `make` commands that involve Python (e.g., `make ingest`, `make props`, `make install`)
+- **Directory Navigation**: Use `builtin cd` instead of `cd` due to zoxide shell integration. Only use `builtin` for cd command, not for other commands
+- **Gradle/Gradlew**: Run gradlew commands from the repository root directory (`/home/lsantos/projects/datahub/datahub/`), not from subdirectories
+- **Python Binding Generation**: After modifying Avro schemas (.avsc files), regenerate Python bindings by running `./gradlew :metadata-ingestion:codegen` from the repository root
+- **Makefile Usage**: When working with this repository, reference the @Makefile to understand available commands and developer workflows. The Makefile provides convenient shortcuts for common operations like ingestion, Docker management, and development setup

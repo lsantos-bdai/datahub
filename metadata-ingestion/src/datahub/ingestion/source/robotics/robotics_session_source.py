@@ -16,7 +16,7 @@ from datahub.ingestion.api.decorators import (
     platform_name,
     support_status,
 )
-from datahub.ingestion.api.source import Source
+from datahub.ingestion.api.source import Source, MetadataWorkUnitProcessor
 from datahub.ingestion.api.workunit import MetadataWorkUnit
 from datahub.ingestion.source.state.stale_entity_removal_handler import (
     StaleEntityRemovalHandler,
@@ -26,10 +26,7 @@ from datahub.ingestion.source.state.stale_entity_removal_handler import (
 from datahub.ingestion.source.state.stateful_ingestion_base import (
     StatefulIngestionSourceBase,
 )
-from datahub.metadata.com.linkedin.pegasus2avro.common import (
-    CustomProperties,
-    TimeStamp,
-)
+from datahub.metadata.com.linkedin.pegasus2avro.common import TimeStamp
 from datahub.metadata.schema_classes import (
     StatusClass,
     UpstreamClass,
@@ -37,10 +34,12 @@ from datahub.metadata.schema_classes import (
     DatasetLineageTypeClass,
     StructuredPropertiesClass,
     StructuredPropertyValueAssignmentClass,
-    DatasetPropertiesClass,
-    SubTypesClass,
-    DataPlatformClass,
 )
+# Import custom entity classes
+from datahub.metadata.com.linkedin.pegasus2avro.robotic.session import RoboticSessionInfo
+from datahub.metadata.com.linkedin.pegasus2avro.robotic.asset import RoboticAssetInfo
+from datahub.metadata.com.linkedin.pegasus2avro.robotic.entity import RoboticEntityInfo
+from datahub.metadata.com.linkedin.pegasus2avro.robotic.table import RoboticTableInfo
 
 from .config import RoboticsSessionSourceConfig
 from .entity_resolver import EntityResolver
@@ -187,17 +186,11 @@ class RoboticsSessionSource(StatefulIngestionSourceBase):
         """Process a single session and generate MCPs."""
         mcps = []
         
-        # Create session entity MCP (as dataset)
+        # Create session entity MCP
         session_urn = self._get_session_urn(session.session_id)
         
-        # Build custom properties for DatasetProperties
-        custom_props = {
-            "session_id": session.session_id,
-            "dataset": session.dataset,
-            "tables_found": json.dumps(session.tables_found),
-            "asset_count": str(sum(len(assets) for assets in session.results.values())),
-        }
-        
+        # Build custom properties
+        custom_props = {}
         if session.timestamp:
             custom_props["collection_timestamp"] = str(int(session.timestamp.timestamp() * 1000))
         
@@ -208,25 +201,46 @@ class RoboticsSessionSource(StatefulIngestionSourceBase):
                 if key not in ["total_episodes", "location", "task", "sim_data", "collector", "is_raw_data"]:
                     custom_props[key] = json.dumps(value) if isinstance(value, (dict, list)) else str(value)
         
-        # Create DatasetProperties aspect
-        dataset_properties = DatasetPropertiesClass(
-            customProperties=custom_props,
-            name=f"Robotics Session {session.session_id}",
-            description=f"Robotics data collection session from {session.dataset}",
+        # Extract metadata for RoboticSessionInfo
+        total_episodes = None
+        location_model_name = None
+        task_model_name = None
+        sim_data = None
+        collector = None
+        is_raw_data = None
+        
+        if session.metadata:
+            total_episodes = session.metadata.get("total_episodes")
+            if "location" in session.metadata and isinstance(session.metadata["location"], dict):
+                location_model_name = session.metadata["location"].get("model_name")
+            if "task" in session.metadata and isinstance(session.metadata["task"], dict):
+                task_model_name = session.metadata["task"].get("model_name")
+            sim_data = session.metadata.get("sim_data")
+            collector = session.metadata.get("collector")
+            is_raw_data = session.metadata.get("is_raw_data")
+        
+        # Create RoboticSessionInfo aspect  
+        session_info = RoboticSessionInfo(
+            displayName=f"Robotics Session {session.session_id}",
+            dataset=session.dataset,
+            tablesFound=session.tables_found if isinstance(session.tables_found, int) else len(session.tables_found),
+            collectedAt=int(session.timestamp.timestamp() * 1000) if session.timestamp else 0,
+            customProperties=custom_props if custom_props else {},
+            totalEpisodes=total_episodes,
+            collector=collector,
+            isRawData=is_raw_data,
+            simData=sim_data,
+            taskName=task_model_name,
+            taskId=None,  # We don't have taskId in the data
+            locationName=location_model_name,
+            locationId=None,  # We don't have locationId in the data
+            description=None,  # We don't have description in the data
         )
         
         mcps.append(
             MetadataChangeProposalWrapper(
                 entityUrn=session_urn,
-                aspect=dataset_properties,
-            )
-        )
-        
-        # Add SubTypes aspect to identify this as a RoboticsSession
-        mcps.append(
-            MetadataChangeProposalWrapper(
-                entityUrn=session_urn,
-                aspect=SubTypesClass(typeNames=["RoboticsSession"]),
+                aspect=session_info,
             )
         )
         
@@ -338,49 +352,29 @@ class RoboticsSessionSource(StatefulIngestionSourceBase):
         asset_id = self._generate_asset_id(session_id, table_name, asset_data)
         asset_urn = self._get_asset_urn(asset_id)
         
-        # Create RoboticAssetInfo aspect
-        asset_info = {
-            "assetId": asset_id,
-            "sessionId": session_id,
-            "entityId": entity_data["entity_id"],
-            "tableName": table_name,
-        }
-        
-        if asset_data.get("name"):
-            asset_info["name"] = asset_data["name"]
-        
-        # Store all properties in customProperties with flattening for searchability
+        # Store all properties as JSON for searchability
+        properties_json = {}
         if self.config.include_properties:
-            custom_props = {}
-            # Add table name as searchable property
-            custom_props["table_name"] = table_name
-            
             for key, value in asset_data.items():
                 if key not in ["name", "references"]:
-                    # Flatten properties for Elasticsearch searchability
-                    if isinstance(value, (dict, list)):
-                        # Store original as JSON
-                        custom_props[key] = json.dumps(value)
-                        # Also store flattened key=value format for search
-                        custom_props[f"_search_{key}"] = f"{key}={json.dumps(value)}"
-                    else:
-                        # Store simple values directly
-                        custom_props[key] = str(value)
-                        # Also store in searchable format
-                        custom_props[f"_search_{key}"] = f"{key}={value}"
-            
-            if custom_props:
-                asset_info["customProperties"] = custom_props
+                    properties_json[key] = value
         
-        # Handle references
-        if asset_data.get("references"):
-            asset_info["references"] = asset_data["references"]
+        # Create RoboticAssetInfo aspect
+        asset_info = RoboticAssetInfo(
+            name=asset_data.get("name", "Unnamed Asset"),
+            entityId=entity_data["entity_id"],
+            tableName=table_name,
+            tableBaseName=table_name.rsplit("_v", 1)[0] if "_v" in table_name else table_name,
+            capturedAt=int(datetime.now().timestamp() * 1000),
+            properties=json.dumps(properties_json) if properties_json else "",
+            databaseName=asset_data.get("database_name"),
+            assetReferences=asset_data.get("references", []) if asset_data.get("references") else None,
+        )
         
         mcps.append(
             MetadataChangeProposalWrapper(
                 entityUrn=asset_urn,
                 aspect=asset_info,
-                aspectName="roboticAssetInfo",
             )
         )
         
@@ -418,18 +412,19 @@ class RoboticsSessionSource(StatefulIngestionSourceBase):
             entity_urn = self.entity_resolver.get_entity_urn(entity_id, self.platform)
             
             # Create RoboticEntityInfo aspect
-            entity_info = {
-                "entityId": entity_id,
-                "canonicalName": entity_data["canonical_name"],
-                "tableName": entity_data["table_name"],
-                "totalSessions": entity_data["total_sessions"],
-                "totalSnapshots": entity_data["total_snapshots"],
-            }
+            entity_info = RoboticEntityInfo(
+                canonicalName=entity_data["canonical_name"],
+                tableName=entity_data["table_name"],
+                totalSessions=entity_data["total_sessions"],
+                totalSnapshots=entity_data["total_snapshots"],
+                firstSeen=int(datetime.now().timestamp() * 1000),
+                lastSeen=int(datetime.now().timestamp() * 1000),
+                snapshots=None,
+            )
             
             mcp = MetadataChangeProposalWrapper(
                 entityUrn=entity_urn,
                 aspect=entity_info,
-                aspectName="roboticEntityInfo",
             )
             
             yield mcp.as_workunit()
@@ -449,20 +444,12 @@ class RoboticsSessionSource(StatefulIngestionSourceBase):
             yield mcp.as_workunit()
     
     def _get_session_urn(self, session_id: str) -> str:
-        """Generate URN for a session (as dataset)."""
-        platform_urn = f"urn:li:dataPlatform:{self.platform}"
-        if self.platform_instance:
-            dataset_name = f"{self.platform_instance}.{session_id}"
-        else:
-            dataset_name = session_id
-        # Using PROD as the environment
-        return f"urn:li:dataset:({platform_urn},{dataset_name},PROD)"
+        """Generate URN for a robotics session."""
+        return f"urn:li:roboticSession:{session_id}"
     
     def _get_asset_urn(self, asset_id: str) -> str:
-        """Generate URN for an asset."""
-        if self.platform_instance:
-            return f"urn:li:roboticAsset:({self.platform},{self.platform_instance},{asset_id})"
-        return f"urn:li:roboticAsset:({self.platform},{asset_id})"
+        """Generate URN for a robotic asset."""
+        return f"urn:li:roboticAsset:{asset_id}"
     
     def _generate_asset_id(
         self, 

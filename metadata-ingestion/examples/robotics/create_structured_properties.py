@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create structured properties for robotics sessions (as datasets) based on collection_metadata_v6 fields."""
+"""Create structured properties for robotics sessions (custom entities) based on collection_metadata_v6 fields."""
 
 import logging
 
@@ -16,7 +16,7 @@ logging.basicConfig(level=logging.INFO)
 
 
 def create_structured_properties(gms_server: str = "http://localhost:8080"):
-    """Create structured properties for robotics sessions (datasets) from collection_metadata."""
+    """Create structured properties for robotics sessions (custom entities) from collection_metadata."""
     
     # Create rest emitter
     rest_emitter = DatahubRestEmitter(gms_server=gms_server)
@@ -29,7 +29,7 @@ def create_structured_properties(gms_server: str = "http://localhost:8080"):
         valueType="urn:li:dataType:datahub.number",
         cardinality="SINGLE",
         entityTypes=[
-            "urn:li:entityType:datahub.dataset",
+            "urn:li:entityType:datahub.roboticSession",
         ],
         description="Number of episodes in the robotics session",
         immutable=False,
@@ -51,7 +51,7 @@ def create_structured_properties(gms_server: str = "http://localhost:8080"):
         valueType="urn:li:dataType:datahub.string",
         cardinality="SINGLE",
         entityTypes=[
-            "urn:li:entityType:datahub.dataset",
+            "urn:li:entityType:datahub.roboticSession",
         ],
         description="Physical location where session was recorded (from location.model_name)",
         immutable=False,
@@ -73,7 +73,7 @@ def create_structured_properties(gms_server: str = "http://localhost:8080"):
         valueType="urn:li:dataType:datahub.string",
         cardinality="SINGLE",
         entityTypes=[
-            "urn:li:entityType:datahub.dataset",
+            "urn:li:entityType:datahub.roboticSession",
         ],
         description="Task being performed in the session (from task.model_name)",
         immutable=False,
@@ -95,7 +95,7 @@ def create_structured_properties(gms_server: str = "http://localhost:8080"):
         valueType="urn:li:dataType:datahub.string",
         cardinality="SINGLE",
         entityTypes=[
-            "urn:li:entityType:datahub.dataset",
+            "urn:li:entityType:datahub.roboticSession",
         ],
         description="Whether this is simulated data",
         immutable=False,
@@ -117,7 +117,7 @@ def create_structured_properties(gms_server: str = "http://localhost:8080"):
         valueType="urn:li:dataType:datahub.string",
         cardinality="SINGLE",
         entityTypes=[
-            "urn:li:entityType:datahub.dataset",
+            "urn:li:entityType:datahub.roboticSession",
         ],
         description="User who collected the data",
         immutable=False,
@@ -139,7 +139,7 @@ def create_structured_properties(gms_server: str = "http://localhost:8080"):
         valueType="urn:li:dataType:datahub.string",
         cardinality="SINGLE",
         entityTypes=[
-            "urn:li:entityType:datahub.dataset",
+            "urn:li:entityType:datahub.roboticSession",
         ],
         description="Whether this is raw unprocessed data",
         immutable=False,
@@ -153,7 +153,7 @@ def create_structured_properties(gms_server: str = "http://localhost:8080"):
     )
     log.info("Created structured property: io.robotics.isRawData")
     
-    log.info("Successfully created 6 structured properties for dataset entities (robotics sessions)")
+    log.info("Successfully created 6 structured properties for roboticSession entities")
 
 
 if __name__ == "__main__":
@@ -164,7 +164,7 @@ if __name__ == "__main__":
     
     try:
         create_structured_properties(gms_server)
-        print(f"✅ Successfully created structured properties for robotics sessions on {gms_server}")
+        print(f"✅ Successfully created structured properties for roboticSession entities on {gms_server}")
     except Exception as e:
         print(f"❌ Failed to create structured properties: {e}")
         sys.exit(1)
