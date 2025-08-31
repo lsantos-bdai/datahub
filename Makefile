@@ -5,6 +5,7 @@
 
 # Variables
 COMPOSE_FILE := docker-compose.robotics.yml
+DOCKER_CONTEXT := .
 
 # Default target
 help:
@@ -17,6 +18,10 @@ help:
 	@echo "  make status   - Check service status"
 	@echo "  make logs     - Follow all logs"
 	@echo "  make clean    - Stop and remove all data"
+	@echo ""
+	@echo "Build Commands:"
+	@echo "  make build    - Build custom Docker images"
+	@echo "  make rebuild  - Clean rebuild of images"
 	@echo ""
 	@echo "Specific Logs:"
 	@echo "  make logs-gms      - Backend logs"
@@ -142,3 +147,23 @@ cli-quickstart:
 gradle-start:
 	@echo "🚀 Starting DataHub via Gradle..."
 	@./gradlew quickstart
+
+# Build custom Docker images with robotic entities
+build:
+	@echo "🔨 Building custom DataHub images with robotic entities..."
+	@echo "  Building datahub-gms-robotics..."
+	@docker build -f docker/robotics/Dockerfile.gms -t datahub-gms-robotics:latest $(DOCKER_CONTEXT)
+	@echo "  Building datahub-upgrade-robotics..."
+	@docker build -f docker/robotics/Dockerfile.upgrade -t datahub-upgrade-robotics:latest $(DOCKER_CONTEXT)
+	@echo "✅ Custom images built successfully"
+
+# Rebuild images (clean build)
+rebuild:
+	@echo "🔨 Rebuilding custom images (no cache)..."
+	@docker build --no-cache -f docker/robotics/Dockerfile.gms -t datahub-gms-robotics:latest $(DOCKER_CONTEXT)
+	@docker build --no-cache -f docker/robotics/Dockerfile.upgrade -t datahub-upgrade-robotics:latest $(DOCKER_CONTEXT)
+	@echo "✅ Images rebuilt"
+
+# Full restart with rebuild
+full-restart: down build up
+	@echo "✅ Full restart complete"

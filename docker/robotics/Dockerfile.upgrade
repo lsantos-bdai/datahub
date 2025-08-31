@@ -1,0 +1,14 @@
+# Custom DataHub Upgrade image with robotic entity registry
+FROM acryldata/datahub-upgrade:head
+
+# Copy our custom entity registry that includes robotic entities
+COPY metadata-models/src/main/resources/entity-registry.yml /datahub/datahub-gms/resources/entity-registry.yml
+
+# Copy the compiled upgrade jar with robotic entities
+COPY datahub-upgrade/build/libs/datahub-upgrade.jar /datahub/datahub-upgrade/bin/datahub-upgrade.jar
+
+# Ensure proper permissions
+USER root
+RUN chown -R datahub:datahub /datahub/datahub-gms/resources/entity-registry.yml \
+    && chown -R datahub:datahub /datahub/datahub-upgrade/bin/datahub-upgrade.jar
+USER datahub

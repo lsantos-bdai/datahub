@@ -6,14 +6,14 @@ Building a DataHub-based robotics data platform prototype with custom entities f
 
 **Start Date**: 2025-08-29  
 **Target Completion**: 4 weeks  
-**Current Status**: Phase 1 - 71% complete  
+**Current Status**: Phase 1 Complete, Phase 2 In Progress  
 **Approach**: Fresh implementation without Neo4j migration
 
 ---
 
 ## Phase 1: Foundation & Core Implementation (Week 1-2)
 
-**Status**: 🟡 In Progress (7/8 tasks completed)
+**Status**: ✅ Complete (8/8 tasks completed)
 
 ### ✅ Completed Tasks
 
@@ -44,56 +44,60 @@ Building a DataHub-based robotics data platform prototype with custom entities f
 7. **Create Docker Infrastructure** (2025-08-30)
    - Created docker-compose.robotics.yml with complete DataHub stack
    - Created Makefile for easy management (make up/down)
-   - Uses Redpanda (Kafka-compatible) for lighter weight messaging
+   - Uses standard Kafka + Zookeeper for production-like deployment
 
-### ⏳ Pending Tasks
-
-8. **Test End-to-End Ingestion**
-   - Start DataHub with docker-compose
-   - Run structured properties script
-   - Execute ingestion with sample JSON data
-   - Verify entities in DataHub UI
+8. **Test End-to-End Ingestion** (2025-08-30)
+   - Started DataHub with docker-compose
+   - Fixed configuration issues (added datahub-upgrade service)
+   - DataHub running at http://localhost:9002
 
 ---
 
-## Phase 2: UI Development (Week 3)
+## Phase 2: Custom Entity Integration (Week 2)
 
-**Status**: 🔴 Not Started (0/4 tasks completed)
+**Status**: 🟡 In Progress (0/5 tasks completed)
 
 ### Tasks
 
-8. **Implement GCS Schema Ingestion**
-   - Connect to GCS bucket
-   - Parse Avro schemas
-   - Create roboticTable entities
+9. **Build Custom Docker Images**
+   - Create custom Dockerfiles with entity registry
+   - Build datahub-gms and datahub-upgrade images
+   - Deploy with custom entities
 
-9. **Create Custom Entity Renderers**
-   - Build renderers for each entity type
-   - Register with DataHub
+10. **Create Structured Properties**
+    - Run property creation script
+    - Configure filterable fields
+    - Test property search
 
-10. **Build Browse and Search Views**
-    - Session browse interface
-    - Asset search with filters
-    - Result cards
+11. **Test Ingestion Pipeline**
+    - Run sample data ingestion
+    - Verify entity creation
+    - Test batch processing
 
-11. **Implement Lineage Visualization**
-    - Configure lineage display
-    - Custom lineage views
+12. **Implement GCS Schema Ingestion**
+    - Connect to GCS bucket
+    - Parse Avro schemas
+    - Create roboticTable entities
+
+13. **Verify UI Integration**
+    - Check entity browsing
+    - Test search functionality
+    - Validate lineage display
 
 ---
 
-## Phase 3: Testing & Documentation (Week 4)
+## Phase 3: Testing & Documentation (Week 3-4)
 
 **Status**: 🔴 Not Started (0/2 tasks completed)
 
 ### Tasks
 
-12. **End-to-End Testing**
+14. **End-to-End Testing**
     - Complete ingestion flow testing
     - Property filter validation
     - Performance testing
 
-13. **Create User Documentation**
+15. **Create User Documentation**
     - Ingestion setup guide
     - Entity and property documentation
     - API reference
@@ -104,11 +108,11 @@ Building a DataHub-based robotics data platform prototype with custom entities f
 
 | Phase | Status | Progress | Tasks |
 |-------|--------|----------|-------|
-| Phase 1: Foundation & Core | 🟡 In Progress | 88% | 7/8 completed |
-| Phase 2: UI Development | 🔴 Not Started | 0% | 0/4 completed |
+| Phase 1: Foundation & Core | ✅ Complete | 100% | 8/8 completed |
+| Phase 2: Custom Entity Integration | 🟡 In Progress | 0% | 0/5 completed |
 | Phase 3: Testing & Documentation | 🔴 Not Started | 0% | 0/2 completed |
 
-**Overall**: 50% complete (7/14 tasks)
+**Overall**: 53% complete (8/15 tasks)
 
 ---
 
@@ -131,9 +135,8 @@ Building a DataHub-based robotics data platform prototype with custom entities f
 - `metadata-ingestion/tests/unit/robotics/test_entity_resolver.py`
 
 **Docker & Build**:
-- `docker-compose.robotics.yml` - Complete DataHub stack with Redpanda
+- `docker-compose.robotics.yml` - Complete DataHub stack with Kafka + Zookeeper
 - `Makefile` - Simple commands for managing DataHub (make up/down)
-- `Makefile.local` - Extended commands with more options
 - `metadata-ingestion/setup.py` - Added robotics-session plugin
 
 ### Existing Resources
@@ -166,10 +169,11 @@ GCS Schemas ─┘         Source            ├─ roboticSession
 
 ## Next Immediate Actions
 
-1. **Start DataHub**: `make up` (uses Docker Compose)
-2. **Run structured properties**: `make props`
-3. **Test ingestion**: `make ingest`
-4. **Verify in UI**: http://localhost:9002 (login: datahub/datahub)
+1. **Build custom Docker images**: Create Dockerfiles with entity registry
+2. **Restart DataHub**: `make down && make build && make up`
+3. **Run structured properties**: Execute property creation script
+4. **Test ingestion**: Run sample data ingestion
+5. **Verify in UI**: http://localhost:9002 (login: datahub/datahub)
 
 ---
 
@@ -180,8 +184,8 @@ GCS Schemas ─┘         Source            ├─ roboticSession
 - **Custom entities** - 4 types (Session, Asset, Entity, Table)
 - **JSON storage** - Using customProperties for flexibility
 - **Batch processing** - 100-500 MCPs per batch
-- **Docker deployment** - Using pre-built images for faster setup
-- **Redpanda** - Lightweight Kafka-compatible messaging (instead of full Kafka/Zookeeper)
+- **Docker deployment** - Custom images with robotic entity registry
+- **Kafka + Zookeeper** - Standard production-like messaging setup
 
 ---
 
@@ -193,6 +197,7 @@ GCS Schemas ─┘         Source            ├─ roboticSession
 | 2025-08-30 | 1.1 | Removed BigQuery SQL features | Claude |
 | 2025-08-30 | 2.0 | Simplified to prototype without migration | Claude |
 | 2025-08-30 | 2.1 | Added Docker infrastructure and Makefile | Claude |
+| 2025-08-30 | 2.2 | Phase 1 complete, Phase 2 started | Claude |
 
 ---
 

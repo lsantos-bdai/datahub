@@ -179,7 +179,7 @@ services:
   datahub-upgrade-1:
     container_name: datahub-upgrade-1
     hostname: datahub-upgrade-1
-    image: acryldata/datahub-upgrade:head
+    image: datahub-upgrade-robotics:latest
     command:
       - -u
       - SystemUpdate
@@ -216,7 +216,7 @@ services:
   datahub-gms-1:
     container_name: datahub-gms-1
     hostname: datahub-gms-1
-    image: acryldata/datahub-gms:head
+    image: datahub-gms-robotics:latest
     ports:
       - "8080:8080"
     depends_on:
@@ -250,9 +250,6 @@ services:
       PE_CONSUMER_ENABLED: "true"
       THEME_V2_DEFAULT: "true"
       UI_INGESTION_ENABLED: "true"
-    # Temporarily removed custom entity registry until we build custom images
-    # volumes:
-    #   - ./metadata-models/src/main/resources/entity-registry.yml:/datahub/datahub-gms/resources/entity-registry.yml:ro
     healthcheck:
       test: curl -sS --fail http://datahub-gms-1:8080/health
       interval: 1s
