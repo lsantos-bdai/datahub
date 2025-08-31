@@ -532,6 +532,7 @@ plugins: Dict[str, Set[str]] = {
     | {"db-dtypes"}  # Pandas extension data types
     | cachetools_lib,
     "robotics-session": set(),  # No extra dependencies needed
+    "robotics-schema": {"google-cloud-storage>=2.0.0"},  # For GCS schema fetching
     "s3": {*s3_base, *data_lake_profiling},
     "gcs": {*s3_base, *data_lake_profiling, "smart-open[gcs]>=5.2.1"},
     "abs": {*abs_base, *data_lake_profiling},
@@ -817,6 +818,7 @@ entry_points = {
         "redash = datahub.ingestion.source.redash:RedashSource",
         "redshift = datahub.ingestion.source.redshift.redshift:RedshiftSource",
         "robotics-session = datahub.ingestion.source.robotics.robotics_session_source:RoboticsSessionSource",
+        "robotics.schema_source = datahub.ingestion.source.robotics.schema_source:RoboticsSchemaSource",
         "slack = datahub.ingestion.source.slack.slack:SlackSource",
         "snowflake = datahub.ingestion.source.snowflake.snowflake_v2:SnowflakeV2Source",
         "snowflake-summary = datahub.ingestion.source.snowflake.snowflake_summary:SnowflakeSummarySource",

@@ -29,9 +29,11 @@ help:
 	@echo "  make logs-mysql    - Database logs"
 	@echo ""
 	@echo "Ingestion Commands:"
-	@echo "  make install  - Install robotics ingestion"
-	@echo "  make ingest   - Run robotics ingestion"
-	@echo "  make props    - Create structured properties"
+	@echo "  make install     - Install robotics ingestion"
+	@echo "  make props       - Create structured properties"
+	@echo "  make schemas     - Ingest Avro schemas from GCS"
+	@echo "  make ingest      - Run robotics data ingestion"
+	@echo "  make ingest-all  - Run complete workflow (schemas + data)"
 	@echo ""
 	@echo "Access DataHub at: http://localhost:9002"
 	@echo "Default login: datahub/datahub"
@@ -84,9 +86,9 @@ logs-es:
 # Clean everything
 clean:
 	@echo "⚠️  WARNING: This will delete all DataHub data!"
-	@read -p "Are you sure? [y/N] " -n 1 -r; \
-	echo; \
-	if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
+	@echo "Are you sure? Type 'yes' to confirm: "
+	@read REPLY && \
+	if [ "$$REPLY" = "yes" ]; then \
 		docker compose -f $(COMPOSE_FILE) down -v; \
 		echo "✅ All data removed"; \
 	else \
@@ -107,12 +109,23 @@ props:
 	@cd metadata-ingestion && python examples/robotics/create_structured_properties.py
 	@echo "✅ Properties created"
 
+# Ingest schemas from GCS or local fallback
+schemas:
+	@echo "📚 Ingesting Avro schemas..."
+	@echo "⚠️  Make sure you have activated your virtual environment!"
+	@cd metadata-ingestion && datahub ingest -c examples/robotics/schema_ingestion.yml
+	@echo "✅ Schema ingestion complete"
+
 # Run ingestion
 ingest:
 	@echo "🔄 Running robotics ingestion..."
 	@echo "⚠️  Make sure you have activated your virtual environment!"
 	@cd metadata-ingestion && datahub ingest -c examples/robotics/robotics_ingestion.yml
 	@echo "✅ Ingestion complete"
+
+# Complete ingestion workflow: schemas, then data
+ingest-all: schemas ingest
+	@echo "✅ Complete ingestion workflow finished!"
 
 # Quick health check
 health:
@@ -131,6 +144,7 @@ quickstart: up
 	@sleep 60
 	@$(MAKE) install
 	@$(MAKE) props
+	@$(MAKE) schemas
 	@$(MAKE) ingest
 	@echo "🎉 Setup complete! Visit http://localhost:9002"
 

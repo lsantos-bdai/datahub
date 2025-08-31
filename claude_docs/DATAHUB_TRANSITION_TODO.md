@@ -120,55 +120,93 @@ Building a DataHub-based robotics data platform prototype with custom entities f
 
 ---
 
-## Phase 4: Advanced Discovery Features (Future Enhancement)
+## Phase 4: Schema Ingestion & Property Search (Current Focus)
 
-**Status**: 🔴 Not Started (0/4 tasks completed)
+**Status**: 🟡 In Progress (0/6 tasks completed)
 
 ### Overview
 
-These are advanced features from the transition plan for asset-based session discovery. The core ingestion is working, but these features would enable complex queries like "find all sessions with Spot robots having firmware v4_1_1".
+Implement schema ingestion from GCS and enable property-based asset discovery. This phase enables queries like "find all sessions with props_db_v1.color='black'" or "spot_db_v1.firmware='v4_1_1'", which was a key feature of the previous Neo4j implementation.
 
 ### Tasks
 
-18. **Create Custom GraphQL Resolver** 🔴 *Not Started*
+18. **Create Schema Ingestion Source** 🟡 *In Progress*
+    - Create `schema_source.py` to fetch Avro schemas from GCS
+    - Parse schemas and create roboticTable entities
+    - Add SchemaMetadata aspect with field definitions
+    - Store schema for UI filter generation
+
+19. **Implement Property Flattening** 🔴 *Not Started*
+    - Update asset ingestion to flatten nested properties
+    - Store in customProperties for Elasticsearch indexing
+    - Maintain original JSON in properties field
+    - Enable searchable key=value pairs (e.g., "color=black")
+
+20. **Create Property Discovery API** 🔴 *Not Started*
+    - Add GraphQL resolver for property value aggregation
+    - Query unique values per table and field
+    - Return counts for faceted search
+    - Support dynamic filter generation
+
+21. **Build GraphQL Asset Search Resolver** 🔴 *Not Started*
     - Implement FindSessionsByAssetPropertiesResolver.java
-    - Wire into GmsGraphQLEngine
-    - Add to datahub-graphql-core module
-    - Enable queries like findSessionsByAssetProperties
+    - Query assets by table name and property values
+    - Traverse lineage to find parent sessions
+    - Support operators: EQUALS, CONTAINS, IN
 
-19. **Setup PostgreSQL JSONB Table** 🔴 *Not Started*
-    - Create asset_properties table with JSONB column
-    - Add GIN indexes for JSON queries
-    - Setup Flyway migration scripts
-    - Enable complex property queries
+22. **Add GraphQL Schema Extensions** 🔴 *Not Started*
+    - Define findSessionsByAssetProperties query
+    - Add AssetPropertyFilter input type
+    - Create PropertyValueAggregation type
+    - Add getPropertyValues query
 
-20. **Add Caching Layer** 🔴 *Not Started*
-    - Implement Caffeine cache for session lookups
-    - Cache asset → session relationships
-    - 5-minute TTL with size limits
-    - Improve query performance
-
-21. **Update GraphQL Schema** 🔴 *Not Started*
-    - Add findSessionsByAssetProperties query
-    - Define AssetPropertyFilter input type
-    - Add RoboticSessionConnection response type
-    - Support complex filter operators
+23. **Create UI Filter Components** 🔴 *Not Started*
+    - Generate filters based on schema field types
+    - Support text, dropdown, multi-select inputs
+    - Build queries using new GraphQL resolver
+    - Enable cross-table property queries
 
 ---
 
-## Phase 5: Testing & Documentation (Week 3-4)
+## Phase 5: Advanced Features (Future Enhancement)
+
+**Status**: 🔴 Not Started (0/3 tasks completed)
+
+### Tasks
+
+24. **Setup PostgreSQL JSONB** 🔴 *Not Started*
+    - Create asset_properties table with JSONB column
+    - Add GIN indexes for complex JSON queries
+    - Implement Kafka consumer for sync
+    - Enable nested property searches
+
+25. **Add Caching Layer** 🔴 *Not Started*
+    - Implement Caffeine cache for session lookups
+    - Cache property→asset mappings
+    - 5-minute TTL with size limits
+    - Add Redis for distributed cache
+
+26. **Performance Optimization** 🔴 *Not Started*
+    - Query monitoring and metrics
+    - Batch query optimization
+    - Pre-computed aggregations
+    - Rate limiting and timeouts
+
+---
+
+## Phase 6: Testing & Documentation (Week 3-4)
 
 **Status**: 🔴 Not Started (0/2 tasks completed)
 
 ### Tasks
 
-22. **End-to-End Testing**
+27. **End-to-End Testing**
     - Complete ingestion flow testing
     - Property filter validation
     - Performance testing
     - Load testing with larger datasets
 
-23. **Create User Documentation**
+28. **Create User Documentation**
     - Ingestion setup guide
     - Entity and property documentation
     - API reference
@@ -183,11 +221,12 @@ These are advanced features from the transition plan for asset-based session dis
 | Phase 1: Foundation & Core | ✅ Complete | 100% | 8/8 completed |
 | Phase 2: Custom Entity Integration | ✅ Complete | 100% | 5/5 completed |
 | Phase 3: Fix Ingestion for Custom Entities | ✅ Complete | 100% | 4/4 completed |
-| Phase 4: Advanced Discovery Features | 🔴 Not Started | 0% | 0/4 tasks |
-| Phase 5: Testing & Documentation | 🔴 Not Started | 0% | 0/2 tasks |
+| Phase 4: Schema Ingestion & Property Search | 🟡 In Progress | 0% | 0/6 tasks |
+| Phase 5: Advanced Features | 🔴 Not Started | 0% | 0/3 tasks |
+| Phase 6: Testing & Documentation | 🔴 Not Started | 0% | 0/2 tasks |
 
-**Overall Core Functionality**: 85% complete (17/20 core tasks)
-**Including Advanced Features**: 74% complete (17/23 total tasks)
+**Overall Core Functionality**: 63% complete (17/27 core tasks)
+**Including Advanced Features**: 58% complete (17/28 total tasks)
 
 ---
 

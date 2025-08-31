@@ -28,6 +28,7 @@ from datahub.ingestion.source.state.stateful_ingestion_base import (
 )
 from datahub.metadata.com.linkedin.pegasus2avro.common import TimeStamp
 from datahub.metadata.schema_classes import (
+    CustomPropertiesClass,
     StatusClass,
     UpstreamClass,
     UpstreamLineageClass,
@@ -450,6 +451,55 @@ class RoboticsSessionSource(StatefulIngestionSourceBase):
     def _get_asset_urn(self, asset_id: str) -> str:
         """Generate URN for a robotic asset."""
         return f"urn:li:roboticAsset:{asset_id}"
+    
+    def _flatten_properties_for_search(self, properties: dict, prefix: str = "") -> dict:
+        """Flatten nested properties into searchable key=value format.
+        
+        Examples:
+            {"color": ["black", "red"]} -> {"color=black": "true", "color=red": "true"}
+            {"firmware": "v4_1_1"} -> {"firmware=v4_1_1": "true"}
+            {"wifi_ip": {"text": "10.17.30.67"}} -> {"wifi_ip.text=10.17.30.67": "true"}
+        """
+        flattened = {}
+        
+        for key, value in properties.items():
+            full_key = f"{prefix}.{key}" if prefix else key
+            
+            if isinstance(value, list):
+                # Handle arrays - create entry for each value
+                for item in value:
+                    if isinstance(item, dict):
+                        # Nested object in array - recurse
+                        flattened.update(self._flatten_properties_for_search(item, full_key))
+                    elif item is not None and item != "":
+                        # Simple value in array
+                        search_key = f"{full_key}={str(item).lower()}"
+                        flattened[search_key] = "true"
+                        
+            elif isinstance(value, dict):
+                # Handle nested objects
+                if 'text' in value:
+                    # Special case for {"text": "value"} pattern
+                    text_val = value.get('text')
+                    if text_val:
+                        search_key = f"{full_key}.text={str(text_val).lower()}"
+                        flattened[search_key] = "true"
+                elif 'related_assets' in value:
+                    # Special case for assets with text and references
+                    text_val = value.get('text')
+                    if text_val:
+                        search_key = f"{full_key}.text={str(text_val).lower()}"
+                        flattened[search_key] = "true"
+                else:
+                    # Recursively flatten nested objects
+                    flattened.update(self._flatten_properties_for_search(value, full_key))
+                    
+            elif value is not None and value != "":
+                # Simple value
+                search_key = f"{full_key}={str(value).lower()}"
+                flattened[search_key] = "true"
+                
+        return flattened
     
     def _generate_asset_id(
         self, 

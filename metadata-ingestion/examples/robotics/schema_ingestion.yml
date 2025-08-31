@@ -1,0 +1,19 @@
+# Schema ingestion configuration for robotics tables
+# This fetches Avro schemas from GCS and creates roboticTable entities with schema metadata
+
+source:
+  type: robotics.schema_source
+  config:
+    # GCS configuration (optional - will use local fallback if not available)
+    gcs_bucket: "schema-management-mle-sandbox-401920"
+    gcs_path_prefix: "bdai/ingestion"
+    project_id: "mle-sandbox-401920"
+    # credentials_path: "/path/to/service-account.json"  # Optional
+    
+    platform: "robotics"
+
+sink:
+  type: datahub-rest
+  config:
+    server: "http://localhost:8080"
+    token: ""  # Optional authentication token

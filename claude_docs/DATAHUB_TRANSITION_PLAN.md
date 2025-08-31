@@ -435,47 +435,147 @@ class RoboticDataIngestion:
         await self.build_relationships()
 ```
 
-### 5.2 Schema Ingestion
+### 5.2 Schema Ingestion (UPDATED IMPLEMENTATION)
 
 ```python
-async def ingest_schemas(self):
-    """Fetch Avro schemas from GCS and create roboticTable entities"""
+import json
+from google.cloud import storage
+from datahub.metadata.schema_classes import (
+    SchemaMetadataClass,
+    SchemaFieldClass,
+    SchemaFieldDataTypeClass,
+    StringTypeClass,
+    NumberTypeClass,
+    BooleanTypeClass,
+    ArrayTypeClass,
+)
 
-    # Fetch from gs://schema-management-mle-sandbox-401920/bdai/ingestion/
-    schemas = await self.schema_manager.fetch_all_schemas()
-
-    for schema_name, schema_data in schemas.items():
-        # Examples: SpotDB.avsc, PropsDB.avsc, RobotTasksDatabase.avsc
-        table_urn = f"urn:li:roboticTable:{schema_name}"
-
-        # NO structured properties for asset fields!
-        # Asset properties will be stored as JSON and queried dynamically
-
-        # Emit table entity with Avro schema
-        mcp = MetadataChangeProposalWrapper(
-            entityUrn=table_urn,
-            aspect=RoboticTableInfo(
-                displayName=schema_name,
-                baseName=self.get_base_name(schema_name),  # e.g., "spot_db"
-                currentVersion=self.get_version(schema_name),  # e.g., "v1"
-                hasSchema=True,
-                gcsPath=f"gs://schema-management-mle-sandbox-401920/bdai/ingestion/{schema_name}.avsc",
-                bigqueryTable=schema_data.bq_table
-            )
+class SchemaIngestionSource:
+    """Ingest Avro schemas from GCS and create roboticTable entities with searchable metadata."""
+    
+    def __init__(self, config: GCSSchemaSourceConfig):
+        self.config = config
+        self.storage_client = storage.Client(project=config.project_id)
+        self.bucket = self.storage_client.bucket(config.gcs_bucket)
+        self.datahub_client = DataHubRestEmitter(gms_server=config.gms_server)
+        
+    async def ingest_schemas(self):
+        """Fetch Avro schemas from GCS and create roboticTable entities."""
+        
+        # List all .avsc files in the bucket
+        blobs = self.bucket.list_blobs(prefix=self.config.gcs_path_prefix)
+        
+        for blob in blobs:
+            if blob.name.endswith('.avsc'):
+                # Download and parse Avro schema
+                schema_content = blob.download_as_text()
+                avro_schema = json.loads(schema_content)
+                
+                # Extract table name from file (e.g., SpotDB.avsc -> spot_db_v1)
+                schema_name = blob.name.split('/')[-1].replace('.avsc', '')
+                table_name = self.convert_to_table_name(schema_name)  # SpotDB -> spot_db_v1
+                table_urn = f"urn:li:roboticTable:{table_name}"
+                
+                # Create RoboticTableInfo aspect
+                table_info = RoboticTableInfo(
+                    displayName=table_name,
+                    baseName=table_name.rsplit('_v', 1)[0],  # spot_db_v1 -> spot_db
+                    currentVersion=table_name.split('_v')[-1] if '_v' in table_name else '1',
+                    hasSchema=True,
+                    gcsPath=f"gs://{self.config.gcs_bucket}/{blob.name}",
+                    lastUpdated=int(time.time() * 1000),
+                    bigqueryTable=f"{self.config.project_id}.data_platform.{table_name}"
+                )
+                
+                # Emit table entity
+                self.datahub_client.emit_mcp(
+                    MetadataChangeProposalWrapper(
+                        entityUrn=table_urn,
+                        aspect=table_info
+                    )
+                )
+                
+                # Parse Avro schema to create SchemaMetadata
+                schema_fields = self.parse_avro_to_schema_fields(avro_schema)
+                
+                # Create SchemaMetadata aspect with field definitions
+                schema_metadata = SchemaMetadataClass(
+                    schemaName=table_name,
+                    platform="urn:li:dataPlatform:robotics",
+                    version=0,
+                    hash="",
+                    platformSchema=SchemaMetadataClass.PlatformSchema(
+                        documentSchema=json.dumps(avro_schema)  # Store original Avro
+                    ),
+                    fields=schema_fields,
+                    primaryKeys=[],
+                    foreignKeys=None,
+                )
+                
+                # Emit schema metadata
+                self.datahub_client.emit_mcp(
+                    MetadataChangeProposalWrapper(
+                        entityUrn=table_urn,
+                        aspect=schema_metadata
+                    )
+                )
+                
+                log.info(f"Ingested schema for table: {table_name}")
+                
+    def parse_avro_to_schema_fields(self, avro_schema: dict) -> List[SchemaFieldClass]:
+        """Convert Avro schema to DataHub SchemaField objects."""
+        fields = []
+        
+        if 'fields' in avro_schema:
+            for idx, field in enumerate(avro_schema['fields']):
+                # Map Avro types to DataHub types
+                field_type = self.map_avro_type_to_datahub(field['type'])
+                
+                schema_field = SchemaFieldClass(
+                    fieldPath=field['name'],
+                    type=field_type,
+                    nativeDataType=str(field['type']),
+                    nullable=self.is_nullable(field['type']),
+                    description=field.get('doc', ''),
+                    isPartOfKey=False,
+                    recursive=False,
+                )
+                fields.append(schema_field)
+                
+        return fields
+        
+    def map_avro_type_to_datahub(self, avro_type) -> SchemaFieldDataTypeClass:
+        """Map Avro types to DataHub schema types for UI generation."""
+        if isinstance(avro_type, list):
+            # Union type (nullable) - get the non-null type
+            non_null_types = [t for t in avro_type if t != 'null']
+            if non_null_types:
+                avro_type = non_null_types[0]
+                
+        if isinstance(avro_type, dict):
+            if avro_type.get('type') == 'array':
+                return SchemaFieldDataTypeClass(type=ArrayTypeClass())
+            elif avro_type.get('type') == 'enum':
+                # Store enum values in description for UI
+                return SchemaFieldDataTypeClass(
+                    type=StringTypeClass(),
+                )
+            elif avro_type.get('type') == 'record':
+                return SchemaFieldDataTypeClass(type=RecordTypeClass())
+                
+        # Simple types
+        type_mapping = {
+            'string': StringTypeClass(),
+            'int': NumberTypeClass(),
+            'long': NumberTypeClass(),
+            'float': NumberTypeClass(),
+            'double': NumberTypeClass(),
+            'boolean': BooleanTypeClass(),
+        }
+        
+        return SchemaFieldDataTypeClass(
+            type=type_mapping.get(avro_type, StringTypeClass())
         )
-        self.datahub_client.emit_mcp(mcp)
-
-        # Attach Avro schema metadata for reference
-        schema_mcp = MetadataChangeProposalWrapper(
-            entityUrn=table_urn,
-            aspect=SchemaMetadata(
-                schemaName=schema_name,
-                platform="urn:li:dataPlatform:robotics",
-                version=schema_data.version,
-                fields=self.parse_avro_schema(schema_data.avro_content)
-            )
-        )
-        self.datahub_client.emit_mcp(schema_mcp)
 ```
 
 ### 5.3 Session Ingestion
@@ -519,11 +619,11 @@ async def ingest_sessions(self):
         await self.process_session_assets(session_data, session_urn)
 ```
 
-### 5.4 Asset Processing
+### 5.4 Asset Processing (WITH PROPERTY FLATTENING)
 
 ```python
 async def process_session_assets(self, session_data, session_urn):
-    """Create asset entities from session data"""
+    """Create asset entities with flattened properties for search."""
 
     for table_name, records in session_data.get('results', {}).items():
         table_urn = f"urn:li:roboticTable:{table_name}"
@@ -547,6 +647,15 @@ async def process_session_assets(self, session_data, session_urn):
                 if not self.is_system_field(k)
             }
 
+            # CRITICAL: Flatten properties for Elasticsearch searching
+            flattened_properties = self.flatten_properties_for_search(properties)
+            
+            # Store both formats in customProperties
+            custom_properties = {
+                **flattened_properties,  # Flattened key=value pairs
+                "_original_json": json.dumps(properties)  # Preserve original
+            }
+
             # Find references to other assets
             references = self.extract_references(record)
             reference_urns = [
@@ -554,7 +663,7 @@ async def process_session_assets(self, session_data, session_urn):
                 for ref in references
             ]
 
-            # Create asset entity
+            # Create asset entity with JSON properties
             asset_info = RoboticAssetInfo(
                 name=record.get('name', 'Unnamed'),
                 entityId=entity_id,
@@ -562,20 +671,73 @@ async def process_session_assets(self, session_data, session_urn):
                 tableBaseName=self.get_base_name(table_name),
                 databaseName=record.get('database_name'),
                 capturedAt=int(time.time() * 1000),
-                properties=json.dumps(properties),
+                properties=json.dumps(properties),  # Original JSON for complex queries
                 assetReferences=reference_urns
             )
 
-            mcp = MetadataChangeProposalWrapper(
-                entityUrn=asset_urn,
-                aspect=asset_info
+            # Emit asset info
+            self.datahub_client.emit_mcp(
+                MetadataChangeProposalWrapper(
+                    entityUrn=asset_urn,
+                    aspect=asset_info
+                )
             )
-            self.datahub_client.emit_mcp(mcp)
+            
+            # Add custom properties with flattened values for search
+            self.datahub_client.emit_mcp(
+                MetadataChangeProposalWrapper(
+                    entityUrn=asset_urn,
+                    aspect=CustomPropertiesClass(
+                        customProperties=custom_properties
+                    )
+                )
+            )
 
             # Create lineage
             await self.create_asset_lineage(
                 asset_urn, entity_urn, session_urn, table_urn
             )
+            
+def flatten_properties_for_search(self, properties: dict, prefix: str = "") -> dict:
+    """Flatten nested properties into searchable key=value format.
+    
+    Examples:
+        {"color": ["black", "red"]} -> {"color=black": "true", "color=red": "true"}
+        {"firmware": "v4_1_1"} -> {"firmware=v4_1_1": "true"}
+        {"wifi_ip": {"text": "10.17.30.67"}} -> {"wifi_ip.text=10.17.30.67": "true"}
+    """
+    flattened = {}
+    
+    for key, value in properties.items():
+        full_key = f"{prefix}.{key}" if prefix else key
+        
+        if isinstance(value, list):
+            # Handle arrays - create entry for each value
+            for item in value:
+                if isinstance(item, dict):
+                    # Nested object in array
+                    flattened.update(self.flatten_properties_for_search(item, full_key))
+                else:
+                    # Simple value in array
+                    search_key = f"{full_key}={str(item)}"
+                    flattened[search_key] = "true"
+                    
+        elif isinstance(value, dict):
+            # Handle nested objects
+            if 'text' in value:
+                # Special case for {"text": "value"} pattern
+                search_key = f"{full_key}.text={value['text']}"
+                flattened[search_key] = "true"
+            else:
+                # Recursively flatten
+                flattened.update(self.flatten_properties_for_search(value, full_key))
+                
+        elif value is not None:
+            # Simple value
+            search_key = f"{full_key}={str(value)}"
+            flattened[search_key] = "true"
+            
+    return flattened
 ```
 
 ### 5.5 Lineage Creation
