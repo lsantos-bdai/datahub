@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create structured properties for robotics entities."""
+"""Create structured properties for robotics sessions (as datasets) based on collection_metadata_v6 fields."""
 
 import logging
 
@@ -16,54 +16,44 @@ logging.basicConfig(level=logging.INFO)
 
 
 def create_structured_properties(gms_server: str = "http://localhost:8080"):
-    """Create structured properties for robotics entities."""
+    """Create structured properties for robotics sessions (datasets) from collection_metadata."""
     
     # Create rest emitter
     rest_emitter = DatahubRestEmitter(gms_server=gms_server)
     
-    # 1. Robot Task Type property
-    task_type_urn = StructuredPropertyUrn("io.robotics.taskType")
-    task_type_definition = StructuredPropertyDefinitionClass(
-        qualifiedName="io.robotics.taskType",
-        displayName="Robot Task Type",
-        valueType="urn:li:dataType:datahub.string",
+    # 1. Total Episodes property
+    total_episodes_urn = StructuredPropertyUrn("io.robotics.totalEpisodes")
+    total_episodes_definition = StructuredPropertyDefinitionClass(
+        qualifiedName="io.robotics.totalEpisodes",
+        displayName="Total Episodes",
+        valueType="urn:li:dataType:datahub.number",
         cardinality="SINGLE",
         entityTypes=[
-            "urn:li:entityType:roboticAsset",
-            "urn:li:entityType:roboticSession",
+            "urn:li:entityType:datahub.dataset",
         ],
-        description="The type of task performed by the robot",
+        description="Number of episodes in the robotics session",
         immutable=False,
-        allowedValues=[
-            PropertyValueClass(value="navigation", description="Navigation and movement tasks"),
-            PropertyValueClass(value="manipulation", description="Object manipulation tasks"),
-            PropertyValueClass(value="perception", description="Perception and sensing tasks"),
-            PropertyValueClass(value="planning", description="Path and motion planning tasks"),
-            PropertyValueClass(value="control", description="Control and actuation tasks"),
-            PropertyValueClass(value="learning", description="Machine learning tasks"),
-        ],
     )
     
     rest_emitter.emit(
         MetadataChangeProposalWrapper(
-            entityUrn=str(task_type_urn),
-            aspect=task_type_definition,
+            entityUrn=str(total_episodes_urn),
+            aspect=total_episodes_definition,
         )
     )
-    log.info("Created Robot Task Type property")
+    log.info("Created structured property: io.robotics.totalEpisodes")
     
-    # 2. Location Identifier property
-    location_urn = StructuredPropertyUrn("io.robotics.locationId")
+    # 2. Location Model Name property
+    location_urn = StructuredPropertyUrn("io.robotics.locationModelName")
     location_definition = StructuredPropertyDefinitionClass(
-        qualifiedName="io.robotics.locationId",
-        displayName="Location Identifier",
+        qualifiedName="io.robotics.locationModelName",
+        displayName="Location",
         valueType="urn:li:dataType:datahub.string",
         cardinality="SINGLE",
         entityTypes=[
-            "urn:li:entityType:roboticAsset",
-            "urn:li:entityType:roboticSession",
+            "urn:li:entityType:datahub.dataset",
         ],
-        description="The location or zone where the robot operates",
+        description="Physical location where session was recorded (from location.model_name)",
         immutable=False,
     )
     
@@ -73,151 +63,108 @@ def create_structured_properties(gms_server: str = "http://localhost:8080"):
             aspect=location_definition,
         )
     )
-    log.info("Created Location Identifier property")
+    log.info("Created structured property: io.robotics.locationModelName")
     
-    # 3. Collection Status property
-    status_urn = StructuredPropertyUrn("io.robotics.collectionStatus")
-    status_definition = StructuredPropertyDefinitionClass(
-        qualifiedName="io.robotics.collectionStatus",
-        displayName="Collection Status",
+    # 3. Task Model Name property
+    task_urn = StructuredPropertyUrn("io.robotics.taskModelName")
+    task_definition = StructuredPropertyDefinitionClass(
+        qualifiedName="io.robotics.taskModelName",
+        displayName="Task",
         valueType="urn:li:dataType:datahub.string",
         cardinality="SINGLE",
         entityTypes=[
-            "urn:li:entityType:roboticSession",
+            "urn:li:entityType:datahub.dataset",
         ],
-        description="The status of the data collection session",
-        immutable=False,
-        allowedValues=[
-            PropertyValueClass(value="pending", description="Collection is pending"),
-            PropertyValueClass(value="in_progress", description="Collection is in progress"),
-            PropertyValueClass(value="completed", description="Collection completed successfully"),
-            PropertyValueClass(value="failed", description="Collection failed"),
-            PropertyValueClass(value="partial", description="Collection partially completed"),
-        ],
-    )
-    
-    rest_emitter.emit(
-        MetadataChangeProposalWrapper(
-            entityUrn=str(status_urn),
-            aspect=status_definition,
-        )
-    )
-    log.info("Created Collection Status property")
-    
-    # 4. Database Name property
-    database_urn = StructuredPropertyUrn("io.robotics.databaseName")
-    database_definition = StructuredPropertyDefinitionClass(
-        qualifiedName="io.robotics.databaseName",
-        displayName="Database Name",
-        valueType="urn:li:dataType:datahub.string",
-        cardinality="MULTIPLE",
-        entityTypes=[
-            "urn:li:entityType:roboticAsset",
-            "urn:li:entityType:roboticTable",
-        ],
-        description="The database(s) associated with this asset or table",
+        description="Task being performed in the session (from task.model_name)",
         immutable=False,
     )
     
     rest_emitter.emit(
         MetadataChangeProposalWrapper(
-            entityUrn=str(database_urn),
-            aspect=database_definition,
+            entityUrn=str(task_urn),
+            aspect=task_definition,
         )
     )
-    log.info("Created Database Name property")
+    log.info("Created structured property: io.robotics.taskModelName")
     
-    # 5. Table Version property
-    version_urn = StructuredPropertyUrn("io.robotics.tableVersion")
-    version_definition = StructuredPropertyDefinitionClass(
-        qualifiedName="io.robotics.tableVersion",
-        displayName="Table Version",
+    # 4. Simulated Data property
+    sim_data_urn = StructuredPropertyUrn("io.robotics.simData")
+    sim_data_definition = StructuredPropertyDefinitionClass(
+        qualifiedName="io.robotics.simData",
+        displayName="Simulated Data",
         valueType="urn:li:dataType:datahub.string",
         cardinality="SINGLE",
         entityTypes=[
-            "urn:li:entityType:roboticTable",
+            "urn:li:entityType:datahub.dataset",
         ],
-        description="The version of the table schema",
+        description="Whether this is simulated data",
         immutable=False,
     )
     
     rest_emitter.emit(
         MetadataChangeProposalWrapper(
-            entityUrn=str(version_urn),
-            aspect=version_definition,
+            entityUrn=str(sim_data_urn),
+            aspect=sim_data_definition,
         )
     )
-    log.info("Created Table Version property")
+    log.info("Created structured property: io.robotics.simData")
     
-    # 6. Platform ID property
-    platform_urn = StructuredPropertyUrn("io.robotics.platformId")
-    platform_definition = StructuredPropertyDefinitionClass(
-        qualifiedName="io.robotics.platformId",
-        displayName="Platform ID",
+    # 5. Collector property
+    collector_urn = StructuredPropertyUrn("io.robotics.collector")
+    collector_definition = StructuredPropertyDefinitionClass(
+        qualifiedName="io.robotics.collector",
+        displayName="Collector",
         valueType="urn:li:dataType:datahub.string",
         cardinality="SINGLE",
         entityTypes=[
-            "urn:li:entityType:roboticAsset",
+            "urn:li:entityType:datahub.dataset",
         ],
-        description="The platform or system identifier for the asset",
+        description="User who collected the data",
         immutable=False,
-        allowedValues=[
-            PropertyValueClass(value="ros", description="Robot Operating System"),
-            PropertyValueClass(value="ros2", description="Robot Operating System 2"),
-            PropertyValueClass(value="gazebo", description="Gazebo simulation"),
-            PropertyValueClass(value="webots", description="Webots simulation"),
-            PropertyValueClass(value="physical", description="Physical robot"),
-            PropertyValueClass(value="unity", description="Unity simulation"),
-            PropertyValueClass(value="mujoco", description="MuJoCo simulation"),
-        ],
     )
     
     rest_emitter.emit(
         MetadataChangeProposalWrapper(
-            entityUrn=str(platform_urn),
-            aspect=platform_definition,
+            entityUrn=str(collector_urn),
+            aspect=collector_definition,
         )
     )
-    log.info("Created Platform ID property")
+    log.info("Created structured property: io.robotics.collector")
     
-    # 7. Skill Category property
-    skill_urn = StructuredPropertyUrn("io.robotics.skillCategory")
-    skill_definition = StructuredPropertyDefinitionClass(
-        qualifiedName="io.robotics.skillCategory",
-        displayName="Skill Category",
+    # 6. Raw Data property
+    is_raw_data_urn = StructuredPropertyUrn("io.robotics.isRawData")
+    is_raw_data_definition = StructuredPropertyDefinitionClass(
+        qualifiedName="io.robotics.isRawData",
+        displayName="Raw Data",
         valueType="urn:li:dataType:datahub.string",
-        cardinality="MULTIPLE",
+        cardinality="SINGLE",
         entityTypes=[
-            "urn:li:entityType:roboticAsset",
-            "urn:li:entityType:roboticEntity",
+            "urn:li:entityType:datahub.dataset",
         ],
-        description="Skills or capabilities associated with the robot",
+        description="Whether this is raw unprocessed data",
         immutable=False,
-        allowedValues=[
-            PropertyValueClass(value="grasping", description="Object grasping capabilities"),
-            PropertyValueClass(value="navigation", description="Autonomous navigation"),
-            PropertyValueClass(value="vision", description="Computer vision capabilities"),
-            PropertyValueClass(value="speech", description="Speech recognition/synthesis"),
-            PropertyValueClass(value="manipulation", description="Object manipulation"),
-            PropertyValueClass(value="planning", description="Task planning capabilities"),
-            PropertyValueClass(value="localization", description="Self-localization abilities"),
-            PropertyValueClass(value="mapping", description="Environment mapping"),
-        ],
     )
     
     rest_emitter.emit(
         MetadataChangeProposalWrapper(
-            entityUrn=str(skill_urn),
-            aspect=skill_definition,
+            entityUrn=str(is_raw_data_urn),
+            aspect=is_raw_data_definition,
         )
     )
-    log.info("Created Skill Category property")
+    log.info("Created structured property: io.robotics.isRawData")
     
-    log.info("Successfully created all structured properties for robotics entities")
+    log.info("Successfully created 6 structured properties for dataset entities (robotics sessions)")
 
 
 if __name__ == "__main__":
     import sys
     
+    # Get GMS server from command line or use default
     gms_server = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
-    create_structured_properties(gms_server)
+    
+    try:
+        create_structured_properties(gms_server)
+        print(f"✅ Successfully created structured properties for robotics sessions on {gms_server}")
+    except Exception as e:
+        print(f"❌ Failed to create structured properties: {e}")
+        sys.exit(1)

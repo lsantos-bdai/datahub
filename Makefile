@@ -96,25 +96,22 @@ clean:
 # Install robotics ingestion
 install:
 	@echo "📦 Installing robotics ingestion package..."
-	@cd metadata-ingestion && \
-		source venv/bin/activate && \
-		pip install -e '.[robotics-session]'
+	@echo "⚠️  Make sure you have activated your virtual environment!"
+	@cd metadata-ingestion && uv pip install -e .
 	@echo "✅ Installation complete"
 
 # Create structured properties
 props:
 	@echo "🏗️  Creating structured properties..."
-	@cd metadata-ingestion && \
-		source venv/bin/activate && \
-		python examples/robotics/create_structured_properties.py
+	@echo "⚠️  Make sure you have activated your virtual environment!"
+	@cd metadata-ingestion && python examples/robotics/create_structured_properties.py
 	@echo "✅ Properties created"
 
 # Run ingestion
 ingest:
 	@echo "🔄 Running robotics ingestion..."
-	@cd metadata-ingestion && \
-		source venv/bin/activate && \
-		datahub ingest -c examples/robotics/robotics_ingestion.yml
+	@echo "⚠️  Make sure you have activated your virtual environment!"
+	@cd metadata-ingestion && datahub ingest -c examples/robotics/robotics_ingestion.yml
 	@echo "✅ Ingestion complete"
 
 # Quick health check

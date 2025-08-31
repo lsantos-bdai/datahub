@@ -35,6 +35,11 @@ from datahub.metadata.schema_classes import (
     UpstreamClass,
     UpstreamLineageClass,
     DatasetLineageTypeClass,
+    StructuredPropertiesClass,
+    StructuredPropertyValueAssignmentClass,
+    DatasetPropertiesClass,
+    SubTypesClass,
+    DataPlatformClass,
 )
 
 from .config import RoboticsSessionSourceConfig
@@ -182,36 +187,115 @@ class RoboticsSessionSource(StatefulIngestionSourceBase):
         """Process a single session and generate MCPs."""
         mcps = []
         
-        # Create session entity MCP
+        # Create session entity MCP (as dataset)
         session_urn = self._get_session_urn(session.session_id)
         
-        # Create RoboticSessionInfo aspect
-        session_info = {
-            "sessionId": session.session_id,
+        # Build custom properties for DatasetProperties
+        custom_props = {
+            "session_id": session.session_id,
             "dataset": session.dataset,
-            "tablesFound": session.tables_found,
-            "assetCount": sum(len(assets) for assets in session.results.values()),
+            "tables_found": json.dumps(session.tables_found),
+            "asset_count": str(sum(len(assets) for assets in session.results.values())),
         }
         
         if session.timestamp:
-            session_info["collectionTimestamp"] = int(session.timestamp.timestamp() * 1000)
+            custom_props["collection_timestamp"] = str(int(session.timestamp.timestamp() * 1000))
         
-        # Add custom properties
-        custom_props = {}
+        # Add other metadata (excluding fields that will be structured properties)
         if session.metadata:
             for key, value in session.metadata.items():
-                custom_props[key] = json.dumps(value) if isinstance(value, (dict, list)) else str(value)
+                # Skip fields that will be structured properties
+                if key not in ["total_episodes", "location", "task", "sim_data", "collector", "is_raw_data"]:
+                    custom_props[key] = json.dumps(value) if isinstance(value, (dict, list)) else str(value)
         
-        if custom_props:
-            session_info["customProperties"] = custom_props
+        # Create DatasetProperties aspect
+        dataset_properties = DatasetPropertiesClass(
+            customProperties=custom_props,
+            name=f"Robotics Session {session.session_id}",
+            description=f"Robotics data collection session from {session.dataset}",
+        )
         
         mcps.append(
             MetadataChangeProposalWrapper(
                 entityUrn=session_urn,
-                aspect=session_info,
-                aspectName="roboticSessionInfo",
+                aspect=dataset_properties,
             )
         )
+        
+        # Add SubTypes aspect to identify this as a RoboticsSession
+        mcps.append(
+            MetadataChangeProposalWrapper(
+                entityUrn=session_urn,
+                aspect=SubTypesClass(typeNames=["RoboticsSession"]),
+            )
+        )
+        
+        # Add structured properties from collection_metadata
+        structured_props = []
+        if session.metadata:
+            # Total episodes
+            if "total_episodes" in session.metadata:
+                structured_props.append(
+                    StructuredPropertyValueAssignmentClass(
+                        propertyUrn="urn:li:structuredProperty:io.robotics.totalEpisodes",
+                        values=[float(session.metadata["total_episodes"])]
+                    )
+                )
+            
+            # Location model name
+            if "location" in session.metadata and isinstance(session.metadata["location"], dict):
+                if "model_name" in session.metadata["location"]:
+                    structured_props.append(
+                        StructuredPropertyValueAssignmentClass(
+                            propertyUrn="urn:li:structuredProperty:io.robotics.locationModelName",
+                            values=[str(session.metadata["location"]["model_name"])]
+                        )
+                    )
+            
+            # Task model name
+            if "task" in session.metadata and isinstance(session.metadata["task"], dict):
+                if "model_name" in session.metadata["task"]:
+                    structured_props.append(
+                        StructuredPropertyValueAssignmentClass(
+                            propertyUrn="urn:li:structuredProperty:io.robotics.taskModelName",
+                            values=[str(session.metadata["task"]["model_name"])]
+                        )
+                    )
+            
+            # Sim data
+            if "sim_data" in session.metadata:
+                structured_props.append(
+                    StructuredPropertyValueAssignmentClass(
+                        propertyUrn="urn:li:structuredProperty:io.robotics.simData",
+                        values=[str(session.metadata["sim_data"]).lower()]
+                    )
+                )
+            
+            # Collector
+            if "collector" in session.metadata:
+                structured_props.append(
+                    StructuredPropertyValueAssignmentClass(
+                        propertyUrn="urn:li:structuredProperty:io.robotics.collector",
+                        values=[str(session.metadata["collector"])]
+                    )
+                )
+            
+            # Is raw data
+            if "is_raw_data" in session.metadata:
+                structured_props.append(
+                    StructuredPropertyValueAssignmentClass(
+                        propertyUrn="urn:li:structuredProperty:io.robotics.isRawData",
+                        values=[str(session.metadata["is_raw_data"]).lower()]
+                    )
+                )
+        
+        if structured_props:
+            mcps.append(
+                MetadataChangeProposalWrapper(
+                    entityUrn=session_urn,
+                    aspect=StructuredPropertiesClass(properties=structured_props),
+                )
+            )
         
         # Add status aspect
         mcps.append(
@@ -265,12 +349,25 @@ class RoboticsSessionSource(StatefulIngestionSourceBase):
         if asset_data.get("name"):
             asset_info["name"] = asset_data["name"]
         
-        # Store all properties in customProperties
+        # Store all properties in customProperties with flattening for searchability
         if self.config.include_properties:
             custom_props = {}
+            # Add table name as searchable property
+            custom_props["table_name"] = table_name
+            
             for key, value in asset_data.items():
                 if key not in ["name", "references"]:
-                    custom_props[key] = json.dumps(value) if isinstance(value, (dict, list)) else str(value)
+                    # Flatten properties for Elasticsearch searchability
+                    if isinstance(value, (dict, list)):
+                        # Store original as JSON
+                        custom_props[key] = json.dumps(value)
+                        # Also store flattened key=value format for search
+                        custom_props[f"_search_{key}"] = f"{key}={json.dumps(value)}"
+                    else:
+                        # Store simple values directly
+                        custom_props[key] = str(value)
+                        # Also store in searchable format
+                        custom_props[f"_search_{key}"] = f"{key}={value}"
             
             if custom_props:
                 asset_info["customProperties"] = custom_props
@@ -292,6 +389,22 @@ class RoboticsSessionSource(StatefulIngestionSourceBase):
             MetadataChangeProposalWrapper(
                 entityUrn=asset_urn,
                 aspect=StatusClass(removed=False),
+            )
+        )
+        
+        # Add upstream lineage to session
+        session_urn = self._get_session_urn(session_id)
+        mcps.append(
+            MetadataChangeProposalWrapper(
+                entityUrn=asset_urn,
+                aspect=UpstreamLineageClass(
+                    upstreams=[
+                        UpstreamClass(
+                            dataset=session_urn,
+                            type=DatasetLineageTypeClass.TRANSFORMED,
+                        )
+                    ]
+                ),
             )
         )
         
@@ -336,10 +449,14 @@ class RoboticsSessionSource(StatefulIngestionSourceBase):
             yield mcp.as_workunit()
     
     def _get_session_urn(self, session_id: str) -> str:
-        """Generate URN for a session."""
+        """Generate URN for a session (as dataset)."""
+        platform_urn = f"urn:li:dataPlatform:{self.platform}"
         if self.platform_instance:
-            return f"urn:li:roboticSession:({self.platform},{self.platform_instance},{session_id})"
-        return f"urn:li:roboticSession:({self.platform},{session_id})"
+            dataset_name = f"{self.platform_instance}.{session_id}"
+        else:
+            dataset_name = session_id
+        # Using PROD as the environment
+        return f"urn:li:dataset:({platform_urn},{dataset_name},PROD)"
     
     def _get_asset_urn(self, asset_id: str) -> str:
         """Generate URN for an asset."""

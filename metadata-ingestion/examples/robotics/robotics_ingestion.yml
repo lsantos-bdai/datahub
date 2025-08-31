@@ -14,4 +14,3 @@ sink:
   type: datahub-rest
   config:
     server: "http://localhost:8080"
-    token: "${DATAHUB_TOKEN}"  # Optional, if authentication is enabled
