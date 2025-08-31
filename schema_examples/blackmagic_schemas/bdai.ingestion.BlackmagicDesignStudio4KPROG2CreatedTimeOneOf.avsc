@@ -1,0 +1,23 @@
+{
+  "namespace": "bdai.ingestion",
+  "type": "record",
+  "doc": "",
+  "name": "BlackmagicDesignStudio4KPROG2CreatedTimeOneOf",
+  "fields": [
+    {
+      "name": "text",
+      "type":     "string"
+    
+,
+      "doc": ""
+    },
+    {
+      "name": "related_assets",
+      "type":     
+    "bdai.ingestion.object"
+,
+      "doc": ""
+    }
+  ]
+
+}

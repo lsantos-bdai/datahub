@@ -1,8 +1,8 @@
-# DataHub Transition Plan: From Neo4j/GraphQL to Entity/Aspect Model
+# DataHub Implementation Plan: Building Robotics Discovery Platform with Entity/Aspect Model
 
 ## Executive Summary
 
-This document outlines a comprehensive strategy for transitioning the `datahub_testing` robotics session data platform from its current Neo4j/GraphQL/React architecture to DataHub's entity/aspect metadata model. The transition preserves core data access patterns while leveraging DataHub's enterprise metadata management capabilities, search infrastructure, and governance features.
+This document outlines a comprehensive strategy for implementing a robotics session discovery platform using DataHub's entity/aspect metadata model. The platform's core objective is to **find robotics sessions based on properties of assets associated with those sessions** - for example, "find all sessions using Spot robots with firmware > 4.1.1" or "find all sessions with props that have color='mauve'". This is a greenfield development approach where all data will be reingested fresh - there is no data migration or backwards compatibility requirement with existing systems.
 
 ## Table of Contents
 
@@ -14,9 +14,9 @@ This document outlines a comprehensive strategy for transitioning the `datahub_t
 6. [Lineage and Relationship Modeling](#6-lineage-and-relationship-modeling)
 7. [Property Management Strategy](#7-property-management-strategy)
 8. [GraphQL API Extensions](#8-graphql-api-extensions)
-9. [UI/Frontend Migration](#9-uifrontend-migration)
-10. [Implementation Roadmap](#10-implementation-roadmap)
-11. [Migration Strategy](#11-migration-strategy)
+9. [UI/Frontend Development](#9-uifrontend-development)
+10. [Correct Implementation Approach](#10-correct-implementation-approach)
+11. [Implementation Roadmap](#11-implementation-roadmap)
 12. [Technical Considerations](#12-technical-considerations)
 
 ---
@@ -25,37 +25,40 @@ This document outlines a comprehensive strategy for transitioning the `datahub_t
 
 ### Neo4j Data Model
 
-The current system uses a graph database with the following node types:
+The current system uses a graph database optimized for asset-based session discovery:
 
 ```
 Nodes:
-- Session: Collection points in time (50 sessions)
-- Asset: Immutable snapshots within sessions (~1,400 assets)
-- Entity: Persistent identities across sessions
-- Table: Logical groupings with versioning (53 tables)
-- Schema: Structure definitions with Avro schemas
+- Session: Collection points in time with collection_metadata properties
+- Asset: Immutable snapshots within sessions (~1,400 assets) with schema-specific properties
+- Entity: Persistent identities tracking objects across sessions
+- Table: Schema containers with versioned Avro definitions (e.g., spot_db_v1, props_db_v1)
+- Schema: Avro structure definitions from GCS
 - Team/Tag: Organizational metadata
 
 Relationships:
-- (Asset)-[:IN_SESSION]->(Session)
-- (Entity)-[:HAS_SNAPSHOT]->(Asset)
-- (Asset)-[:FROM_TABLE]->(Table)
-- (Asset)-[:REFERENCES]->(Asset)
-- (Table)-[:HAS_SCHEMA_VERSION]->(Schema)
+- (Asset)-[:IN_SESSION]->(Session) - Find sessions through asset properties
+- (Entity)-[:HAS_SNAPSHOT]->(Asset) - Track object evolution
+- (Asset)-[:FROM_TABLE]->(Table) - Link to schema definition
+- (Asset)-[:REFERENCES]->(Asset) - Cross-references within session
+- (Table)-[:HAS_SCHEMA_VERSION]->(Schema) - Schema versioning
 ```
 
 ### Key Design Patterns
 
-1. **JSON Properties**: All asset properties stored as JSON in single field (avoiding property node explosion)
-2. **Entity-Asset Separation**: Entities track objects across time, assets are immutable snapshots
-3. **Schema Versioning**: Tables include version in name (e.g., `robot_tasks_database_v1`)
-4. **Session-Based Organization**: All data organized around collection sessions
+1. **Schema-Driven Properties**: Each asset follows a specific Avro schema (e.g., SpotDB.avsc, PropsDB.avsc)
+2. **Asset-Based Discovery**: Sessions are found through properties of their associated assets
+3. **JSON Property Storage**: Asset properties stored as JSON to preserve schema flexibility
+4. **Entity-Asset Separation**: Entities track objects across time, assets are immutable snapshots
+5. **Schema Versioning**: Tables include version in name (e.g., `spot_db_v1`, `props_db_v1`)
+6. **Collection Metadata**: Session-level properties from `collection_metadata_v*` schemas
 
 ### Data Sources
 
-- **GCS Schemas**: `gs://schema-management-mle-sandbox-401920/bdai/ingestion/`
-- **BigQuery Tables**: `mle-sandbox-401920.data_platform`
-- **JSON Sessions**: 50 files in `ingest_data/` directory
+- **GCS Schemas**: `gs://schema-management-mle-sandbox-401920/bdai/ingestion/` - Avro schemas defining asset structures
+- **BigQuery Tables**: `mle-sandbox-401920.data_platform` - Source data tables
+- **JSON Sessions**: 50 files in `ingest_data/` directory containing session data with multiple asset tables
+- **Asset Types**: Spot robots, props, cameras, robot tasks, and more - each with specific schemas
 
 ---
 
@@ -72,14 +75,19 @@ Relationships:
 | Schema Node | SchemaMetadata Aspect | Attached to roboticTable entities |
 | Relationships | Lineage + Aspects | UpstreamLineage and custom relationship aspects |
 
-### DataHub Advantages
+### DataHub Advantages vs Challenges for Asset Discovery
 
+**Advantages:**
 - **Search Infrastructure**: Elasticsearch-powered full-text and faceted search
-- **Governance**: Built-in ownership, tags, glossary terms
-- **Lineage Visualization**: Native support for multi-hop lineage
-- **Schema Evolution**: Versioned aspects with backward compatibility
-- **Access Control**: Fine-grained policies and permissions
+- **Schema Management**: Strong schema validation through PDL
+- **Lineage Visualization**: Native support for relationship traversal
 - **API Ecosystem**: REST, GraphQL, Python SDK
+
+**Challenges for Asset-Based Discovery:**
+- **JSON Query Limitations**: DataHub lacks Neo4j's native JSON property querying
+- **Complex Filtering**: No built-in support for deep property-based filtering
+- **Dynamic Schemas**: Each asset type has different properties from Avro schemas
+- **Cross-Table Queries**: Need custom resolvers for "find sessions with assets matching X"
 
 ---
 
@@ -113,6 +121,7 @@ record RoboticSessionInfo {
   @Searchable = { "fieldType": "COUNT" }
   tablesFound: int
 
+  // collection_metadata fields (these are the ONLY structured properties)
   @Searchable = { "fieldType": "COUNT" }
   totalEpisodes: optional int
 
@@ -126,22 +135,22 @@ record RoboticSessionInfo {
   simData: optional boolean
 
   @Searchable = { "fieldType": "TEXT", "queryByDefault": true }
-  taskName: optional string
+  taskModelName: optional string  // from task.model_name
 
   @Searchable = { "fieldType": "KEYWORD" }
-  taskId: optional string
+  taskModelId: optional string    // from task.model_id
 
   @Searchable = { "fieldType": "TEXT", "facetable": true }
-  locationName: optional string
+  locationModelName: optional string  // from location.model_name
 
   @Searchable = { "fieldType": "KEYWORD" }
-  locationId: optional string
-
-  @Searchable = { "fieldType": "TEXT", "queryByDefault": true }
-  description: optional string
+  locationModelId: optional string    // from location.model_id
 
   @TimeseriesField = {}
   collectedAt: long
+
+  // User-added metadata
+  description: optional string
 
   customProperties: optional map[string, string]
 }
@@ -174,10 +183,10 @@ record RoboticAssetInfo {
   entityId: string
 
   @Searchable = { "fieldType": "KEYWORD", "facetable": true }
-  tableName: string
+  tableName: string  // e.g., "spot_db_v1", "props_db_v1"
 
   @Searchable = { "fieldType": "KEYWORD" }
-  tableBaseName: string
+  tableBaseName: string  // e.g., "spot_db", "props_db"
 
   @Searchable = { "fieldType": "KEYWORD", "facetable": true }
   databaseName: optional string
@@ -185,7 +194,11 @@ record RoboticAssetInfo {
   @TimeseriesField = {}
   capturedAt: long
 
-  // Store all dynamic properties as JSON
+  // CRITICAL: Store all schema-specific properties as JSON
+  // Examples:
+  // - Spot robot: {"firmware": "v4_1_1", "serial_number": 40750020, "wifi_ip": {...}}
+  // - Props: {"color": ["mauve"], "material": ["Plastic"], "tags": [...]}
+  // This JSON is queried to find sessions with specific asset properties
   properties: string
 
   @Relationship = {
@@ -345,16 +358,16 @@ entities:
 ### Core Aspects Per Entity
 
 #### Session Aspects
-- **roboticSessionInfo**: Core metadata (task, location, collector)
-- **roboticSessionMetadata**: Collection metadata from JSON
-- **upstreamLineage**: Links to roboticTable entities
-- **customProperties**: Dynamic session-level properties
+- **roboticSessionInfo**: Core metadata from collection_metadata (totalEpisodes, locationModelName, taskModelName, simData, collector, isRawData)
+- **upstreamLineage**: Links to roboticTable entities used in session
+- **customProperties**: Additional session-level metadata
+- **structuredProperties**: ONLY for collection_metadata fields
 
 #### Asset Aspects
-- **roboticAssetInfo**: Asset identification and properties
-- **roboticAssetMetadata**: References and relationships
+- **roboticAssetInfo**: Asset identification with schema-specific JSON properties
 - **upstreamLineage**: Links to entity, session, and table
-- **customProperties**: JSON properties from original data
+- **customProperties**: Stores ALL schema-specific properties as JSON (firmware, color, serial_number, etc.)
+- **Note**: NO structured properties for assets - all properties stored as JSON for flexible querying
 
 #### Entity Aspects
 - **roboticEntityInfo**: Identity and statistics
@@ -406,44 +419,40 @@ class RoboticDataIngestion:
 
 ```python
 async def ingest_schemas(self):
-    """Fetch schemas from GCS and create roboticTable entities"""
+    """Fetch Avro schemas from GCS and create roboticTable entities"""
     
+    # Fetch from gs://schema-management-mle-sandbox-401920/bdai/ingestion/
     schemas = await self.schema_manager.fetch_all_schemas()
     
     for schema_name, schema_data in schemas.items():
-        # Create roboticTable entity
+        # Examples: SpotDB.avsc, PropsDB.avsc, RobotTasksDatabase.avsc
         table_urn = f"urn:li:roboticTable:{schema_name}"
         
-        # Create structured properties for enum fields
-        for field in schema_data.get_enum_fields():
-            self.structured_props.create_property(
-                name=f"io.robotic.{schema_name}.{field.name}",
-                values=field.enum_values,
-                entity_types=["roboticAsset"]
-            )
+        # NO structured properties for asset fields!
+        # Asset properties will be stored as JSON and queried dynamically
         
-        # Emit table entity with schema
+        # Emit table entity with Avro schema
         mcp = MetadataChangeProposalWrapper(
             entityUrn=table_urn,
             aspect=RoboticTableInfo(
                 displayName=schema_name,
-                baseName=self.get_base_name(schema_name),
-                currentVersion=self.get_version(schema_name),
+                baseName=self.get_base_name(schema_name),  # e.g., "spot_db"
+                currentVersion=self.get_version(schema_name),  # e.g., "v1"
                 hasSchema=True,
-                gcsPath=schema_data.gcs_path,
+                gcsPath=f"gs://schema-management-mle-sandbox-401920/bdai/ingestion/{schema_name}.avsc",
                 bigqueryTable=schema_data.bq_table
             )
         )
         self.datahub_client.emit_mcp(mcp)
         
-        # Attach schema metadata
+        # Attach Avro schema metadata for reference
         schema_mcp = MetadataChangeProposalWrapper(
             entityUrn=table_urn,
             aspect=SchemaMetadata(
                 schemaName=schema_name,
                 platform="urn:li:dataPlatform:robotics",
                 version=schema_data.version,
-                fields=self.convert_avro_to_datahub_fields(schema_data)
+                fields=self.parse_avro_schema(schema_data.avro_content)
             )
         )
         self.datahub_client.emit_mcp(schema_mcp)
@@ -629,104 +638,156 @@ record AssetCrossReferences {
 
 ## 7. Property Management Strategy
 
-### 7.1 Structured Properties (Filterable)
+### 7.1 Structured Properties (ONLY for collection_metadata)
 
-Create structured properties for all enum and categorical fields:
+Create structured properties ONLY for collection_metadata fields, NOT for asset properties:
 
 ```python
 class StructuredPropertyManager:
-    def register_table_properties(self, table_name, schema):
-        """Register structured properties for a table's enum fields"""
+    def register_collection_metadata_properties(self):
+        """Register structured properties ONLY for collection_metadata fields"""
         
-        for field in schema.fields:
-            if field.type == 'enum':
-                property_def = {
-                    "urn": f"urn:li:structuredProperty:io.robotic.{table_name}.{field.name}",
-                    "type": "STRING",
-                    "allowedValues": field.enum_values,
-                    "cardinality": "SINGLE" if not field.is_array else "MULTIPLE",
-                    "entityTypes": ["roboticAsset", "roboticSession"],
-                    "displayName": field.display_name,
-                    "description": field.description
-                }
-                
-                self.datahub_client.emit_structured_property(property_def)
+        # These are the ONLY structured properties we create
+        collection_properties = [
+            {
+                "urn": "urn:li:structuredProperty:io.robotics.totalEpisodes",
+                "type": "NUMBER",
+                "entityTypes": ["roboticSession"],
+                "displayName": "Total Episodes",
+                "description": "Number of episodes in the session"
+            },
+            {
+                "urn": "urn:li:structuredProperty:io.robotics.locationModelName",
+                "type": "STRING",
+                "entityTypes": ["roboticSession"],
+                "displayName": "Location",
+                "description": "Physical location where session was recorded"
+            },
+            {
+                "urn": "urn:li:structuredProperty:io.robotics.taskModelName",
+                "type": "STRING",
+                "entityTypes": ["roboticSession"],
+                "displayName": "Task",
+                "description": "Task being performed in the session"
+            },
+            {
+                "urn": "urn:li:structuredProperty:io.robotics.simData",
+                "type": "BOOLEAN",
+                "entityTypes": ["roboticSession"],
+                "displayName": "Simulated Data",
+                "description": "Whether this is simulated data"
+            },
+            {
+                "urn": "urn:li:structuredProperty:io.robotics.collector",
+                "type": "STRING",
+                "entityTypes": ["roboticSession"],
+                "displayName": "Collector",
+                "description": "User who collected the data"
+            },
+            {
+                "urn": "urn:li:structuredProperty:io.robotics.isRawData",
+                "type": "BOOLEAN",
+                "entityTypes": ["roboticSession"],
+                "displayName": "Raw Data",
+                "description": "Whether this is raw unprocessed data"
+            }
+        ]
+        
+        for prop in collection_properties:
+            self.datahub_client.emit_structured_property(prop)
 ```
 
-### 7.2 Custom Properties (Flexible)
+### 7.2 Asset Properties as JSON (Schema-Driven)
 
-Store all dynamic properties as JSON in customProperties aspect:
+Store ALL asset properties as JSON for flexible schema-driven querying:
 
 ```python
-def extract_custom_properties(self, record):
-    """Extract non-system properties as custom properties"""
+def extract_asset_properties(self, record, table_name):
+    """Extract ALL asset properties as JSON based on Avro schema"""
     
-    custom_props = {}
+    # Examples of asset properties by table:
+    # spot_db_v1: {"firmware": "v4_1_1", "serial_number": 40750020, "wifi_ip": {...}}
+    # props_db_v1: {"color": ["mauve"], "material": ["Plastic"], "tags": [...]}
+    # robot_tasks_database_v1: {"gripper_uni_or_bi": ["Bimanual"], ...}
+    
+    properties = {}
     for key, value in record.items():
-        if not self.is_system_field(key):
-            # Flatten nested objects
-            if isinstance(value, dict):
-                for sub_key, sub_value in value.items():
-                    custom_props[f"{key}.{sub_key}"] = str(sub_value)
-            elif isinstance(value, list):
-                custom_props[key] = json.dumps(value)
-            else:
-                custom_props[key] = str(value)
+        if not self.is_system_field(key):  # Exclude id, database_id, etc.
+            properties[key] = value
     
-    return custom_props
+    # Store as JSON string in asset's customProperties
+    return json.dumps(properties)
+
+# CRITICAL: This JSON will be queried to find sessions
+# Example query: "Find sessions with Spot robots having firmware='v4_1_1'"
+# This requires custom GraphQL resolvers to parse and filter JSON
 ```
 
-### 7.3 Property Categories
+### 7.3 Property Storage Strategy
 
-| Category | Storage Method | Use Case |
-|----------|---------------|----------|
-| Enum Fields | Structured Properties | Faceted search, filtering |
-| Text Fields | Searchable Aspects | Full-text search |
-| Complex Objects | JSON in customProperties | Flexible storage |
-| References | Relationship Aspects | Graph traversal |
-| Metrics | Timeseries Aspects | Temporal analysis |
+| Property Type | Storage Method | Use Case | Example |
+|---------------|---------------|----------|----------|
+| Collection Metadata | Structured Properties | Session-level filtering | totalEpisodes, collector, simData |
+| Asset Properties | JSON in customProperties | Schema-driven discovery | firmware, color, serial_number |
+| Entity References | Relationship Aspects | Graph traversal | Asset → Entity → Session |
+| Schema Definitions | SchemaMetadata Aspect | Understanding asset structure | Avro schemas from GCS |
 
 ---
 
 ## 8. GraphQL API Extensions
 
-### 8.1 Custom Resolvers
+### 8.1 Custom Resolvers for Asset-Based Discovery
 
 ```graphql
 extend type Query {
-  # Session queries
-  roboticSessions(
+  # Core discovery query: Find sessions through asset properties
+  findSessionsByAssetProperties(
+    assetFilters: [AssetPropertyFilter!]!
+    sessionFilters: SessionFilter
     limit: Int = 100
-    offset: Int = 0
-    filters: [RoboticFilterInput]
   ): RoboticSessionConnection!
   
-  roboticSessionById(sessionId: String!): RoboticSession
+  # Example usage:
+  # findSessionsByAssetProperties(
+  #   assetFilters: [
+  #     { tableName: "spot_db_v1", property: "firmware", value: "v4_1_1" },
+  #     { tableName: "props_db_v1", property: "color", value: "mauve" }
+  #   ]
+  # )
   
-  # Asset queries
-  roboticAssets(
-    tableName: String
-    sessionId: String
+  # Session queries with collection_metadata filters
+  roboticSessions(
+    totalEpisodes: IntRange
+    collector: String
+    simData: Boolean
+    locationModelName: String
+    taskModelName: String
     limit: Int = 100
-  ): RoboticAssetConnection!
+  ): RoboticSessionConnection!
   
-  # Entity evolution
-  roboticEntityEvolution(
-    entityId: String!
-  ): RoboticEntityEvolution!
-  
-  # Property value aggregation
-  roboticPropertyValues(
+  # Asset property discovery
+  discoverAssetProperties(
     tableName: String!
-    fieldName: String!
-    limit: Int = 100
+  ): AssetPropertySchema!
+  
+  # Property value aggregation for UI filters
+  getPropertyValues(
+    tableName: String!
+    propertyPath: String!
   ): PropertyValueAggregation!
   
-  # Cross-table query generation
+  # Generate BigQuery SQL from filters
   generateBigQuerySQL(
-    filters: [RoboticFilterInput]!
-    tables: [String!]!
+    assetFilters: [AssetPropertyFilter!]!
+    sessionFilters: SessionFilter
   ): GeneratedQuery!
+}
+
+input AssetPropertyFilter {
+  tableName: String!  # e.g., "spot_db_v1"
+  property: String!   # JSON path e.g., "firmware" or "wifi_ip.text"
+  operator: FilterOperator!
+  value: JSON!
 }
 ```
 
@@ -762,39 +823,55 @@ type RoboticEntity {
 }
 ```
 
-### 8.3 Resolver Implementation
+### 8.3 Asset Property Query Implementation
 
 ```python
 class RoboticGraphQLResolver:
-    def resolve_robotic_sessions(self, info, limit=100, offset=0, filters=None):
-        """Custom resolver for session queries"""
+    def find_sessions_by_asset_properties(self, info, asset_filters, session_filters=None, limit=100):
+        """Find sessions through asset property matching"""
         
-        # Build search query
-        search_query = {
-            "entity": "roboticSession",
-            "limit": limit,
-            "offset": offset
-        }
+        # CRITICAL: This is the core discovery pattern
+        # Users want: "Find sessions with Spot robots having firmware v4_1_1"
         
-        if filters:
-            search_query["filters"] = self.build_filter_query(filters)
+        matching_sessions = set()
         
-        # Execute search
-        results = self.datahub_client.search(search_query)
-        
-        # Transform to GraphQL response
-        return {
-            "edges": [self.transform_session(r) for r in results],
-            "pageInfo": {
-                "hasNextPage": len(results) == limit,
-                "totalCount": results.total
+        for filter in asset_filters:
+            # 1. Search for assets with matching properties
+            asset_query = {
+                "entity": "roboticAsset",
+                "filters": [
+                    {"field": "tableName", "value": filter.tableName}
+                ]
             }
-        }
+            
+            assets = self.datahub_client.search(asset_query)
+            
+            # 2. Parse JSON properties and filter
+            for asset in assets:
+                properties = json.loads(asset.customProperties.get('properties', '{}'))
+                if self.match_json_property(properties, filter.property, filter.value, filter.operator):
+                    # 3. Traverse to parent session via lineage
+                    session_urn = self.get_parent_session(asset.urn)
+                    if session_urn:
+                        matching_sessions.add(session_urn)
+        
+        # 4. Apply session-level filters (collection_metadata)
+        if session_filters:
+            matching_sessions = self.apply_session_filters(matching_sessions, session_filters)
+        
+        # 5. Return paginated results
+        return self.paginate_sessions(list(matching_sessions), limit)
+    
+    def match_json_property(self, properties, path, value, operator):
+        """Match JSON property using dot notation path"""
+        # Handle paths like "wifi_ip.text" or simple "firmware"
+        # Support operators: EQUALS, CONTAINS, GREATER_THAN, etc.
+        pass
 ```
 
 ---
 
-## 9. UI/Frontend Migration
+## 9. UI/Frontend Development
 
 ### 9.1 Component Mapping Strategy
 
@@ -925,72 +1002,167 @@ export const BigQuerySQLGenerator: React.FC = () => {
 
 ---
 
-## 10. Implementation Roadmap
+## 10. Correct Implementation Approach
+
+### Understanding the Core Requirement
+
+The system's primary purpose is **asset-based session discovery**, not generic metadata management:
+
+```
+User Query: "Find all sessions with Spot robots having firmware v4_1_1 AND props with color='mauve'"
+                ↓
+1. Query spot_db_v1 assets for firmware="v4_1_1"
+2. Query props_db_v1 assets for color="mauve"
+3. Find sessions containing BOTH types of matching assets
+4. Return session list with metadata
+```
+
+### Structured Properties Strategy (CORRECTED)
+
+**ONLY create structured properties for collection_metadata fields:**
+
+```python
+# CORRECT - These are the ONLY structured properties
+structured_properties = [
+    "io.robotics.totalEpisodes",      # from collection_metadata
+    "io.robotics.locationModelName",   # from collection_metadata
+    "io.robotics.taskModelName",       # from collection_metadata
+    "io.robotics.simData",            # from collection_metadata
+    "io.robotics.collector",          # from collection_metadata
+    "io.robotics.isRawData"           # from collection_metadata
+]
+
+# INCORRECT - Do NOT create these
+# ✗ io.robotics.robotType
+# ✗ io.robotics.taskType
+# ✗ io.robotics.skillCategory
+# ✗ io.robotics.environmentType
+```
+
+### Asset Properties Handling
+
+**ALL asset properties stored as JSON based on their Avro schemas:**
+
+```python
+# Example: Spot robot asset
+asset.customProperties = {
+    "properties": json.dumps({
+        "firmware": "v4_1_1",
+        "serial_number": 40750020,
+        "wifi_ip": {"text": "10.17.30.67"},
+        "mac_address": {"text": "00:30:1a:39:ed:91"},
+        "locations": [{"name": "7th_floor_spot_lab_pen_6/7"}]
+    })
+}
+
+# Example: Props asset
+asset.customProperties = {
+    "properties": json.dumps({
+        "color": ["mauve", "teal"],
+        "material": ["Plastic"],
+        "tags": ["capture", "mug"],
+        "owner_s": ["EngOps"]
+    })
+}
+```
+
+### Critical Custom Resolver
+
+The entire system depends on this custom GraphQL resolver:
+
+```python
+def findSessionsByAssetProperties(asset_filters):
+    """
+    Core discovery function - MUST be optimized
+    """
+    # This is where DataHub differs most from Neo4j
+    # Neo4j: Single Cypher query with JSON matching
+    # DataHub: Multi-step process with custom logic
+    
+    sessions = set()
+    for filter in asset_filters:
+        # Step 1: Get all assets of this table type
+        assets = search_by_table(filter.table_name)
+        
+        # Step 2: Parse and filter by JSON properties
+        matching = parse_and_filter_json(assets, filter)
+        
+        # Step 3: Traverse to sessions
+        for asset in matching:
+            session = traverse_to_session(asset)
+            sessions.add(session)
+    
+    return intersect_results_by_filter_logic(sessions)
+```
+
+---
+
+## 11. Implementation Roadmap
 
 ### Phase 1: Foundation (Week 1-2)
 
 #### Tasks
-- [ ] Create PDL schema definitions for all custom entities
+- [ ] Create PDL schema definitions for 4 custom entities (roboticSession, roboticAsset, roboticEntity, roboticTable)
 - [ ] Register entities in entity-registry.yml
 - [ ] Build and deploy metadata models
 - [ ] Setup development environment with DataHub
-- [ ] Create structured property definitions
-- [ ] Implement schema ingestion from GCS
+- [ ] Create structured properties for collection_metadata fields ONLY
+- [ ] Implement Avro schema fetching from GCS
 
 #### Deliverables
 - Working PDL models compiled and deployed
 - Entity registration complete
-- Structured properties registered
-- Schema entities created in DataHub
+- Collection_metadata structured properties registered (6 properties)
+- GCS schema fetching operational
 
 ### Phase 2: Data Ingestion (Week 2-3)
 
 #### Tasks
-- [ ] Port EntityResolver logic to DataHub
-- [ ] Implement session ingestion pipeline
-- [ ] Create asset ingestion with property extraction
-- [ ] Build lineage relationships
-- [ ] Implement reference resolution
-- [ ] Add ingestion monitoring and error handling
+- [ ] Parse Avro schemas to understand asset structures
+- [ ] Implement session ingestion with collection_metadata extraction
+- [ ] Create asset ingestion storing ALL properties as JSON
+- [ ] Build lineage: Asset → Entity → Session → Table
+- [ ] Implement cross-reference resolution within sessions
+- [ ] Add schema validation for asset properties
 
 #### Deliverables
-- Python ingestion pipeline operational
-- All 50 sessions ingested
-- ~1,400 assets created with properties
-- Lineage relationships established
+- Schema-aware ingestion pipeline operational
+- All 50 sessions ingested with correct collection_metadata
+- ~1,400 assets with JSON properties from schemas
+- Proper relationship graph for discovery
 
-### Phase 3: API Development (Week 3-4)
+### Phase 3: Critical API Development (Week 3-4)
 
 #### Tasks
-- [ ] Extend GraphQL schema with custom types
-- [ ] Implement custom resolvers for sessions/assets
-- [ ] Add property value aggregation endpoints
-- [ ] Create filter translation layer
-- [ ] Implement BigQuery SQL generation API
-- [ ] Add performance optimizations (caching, batching)
+- [ ] Implement findSessionsByAssetProperties resolver (CRITICAL)
+- [ ] Create JSON property matching logic for asset filtering
+- [ ] Build lineage traversal from assets to sessions
+- [ ] Add property discovery endpoints for each table
+- [ ] Implement BigQuery SQL generation from asset filters
+- [ ] Add caching for JSON parsing and property extraction
 
 #### Deliverables
-- GraphQL API extensions deployed
-- Custom resolvers operational
-- Filter APIs working
-- SQL generation functional
+- Asset-based session discovery working
+- JSON property queries operational
+- Dynamic schema discovery APIs
+- SQL generation for cross-table queries
 
-### Phase 4: Frontend Migration (Week 4-6)
+### Phase 4: Frontend for Asset Discovery (Week 4-6)
 
 #### Tasks
-- [ ] Setup custom entity renderers
-- [ ] Port SessionList to DataHub browse
-- [ ] Migrate filter components
-- [ ] Implement asset discovery views
-- [ ] Create custom profile pages
-- [ ] Add BigQuery SQL generator UI
-- [ ] Port existing React components
+- [ ] Create dynamic filter components based on table schemas
+- [ ] Build session discovery UI with asset property filters
+- [ ] Implement collection_metadata filters (episodes, location, task)
+- [ ] Add schema-aware property selectors per table
+- [ ] Create "Find sessions by asset properties" interface
+- [ ] Add BigQuery SQL preview and export
+- [ ] Port existing Neo4j UI patterns
 
 #### Deliverables
-- Custom UI components integrated
-- Session browse/search working
-- Filter system operational
-- SQL generation UI complete
+- Dynamic asset property filters per table
+- Session discovery through asset properties
+- Schema-driven UI components
+- SQL generation and export
 
 ### Phase 5: Testing & Validation (Week 6-7)
 
@@ -1008,109 +1180,50 @@ export const BigQuerySQLGenerator: React.FC = () => {
 - User feedback incorporated
 - Documentation complete
 
-### Phase 6: Migration & Cutover (Week 7-8)
-
-#### Tasks
-- [ ] Parallel run both systems
-- [ ] Data reconciliation
-- [ ] User migration planning
-- [ ] Final data sync
-- [ ] Cutover execution
-- [ ] Neo4j decommissioning
-
-#### Deliverables
-- Systems running in parallel
-- Data validated
-- Users migrated
-- Neo4j retired
-
----
-
-## 11. Migration Strategy
-
-### 11.1 Data Migration Approach
-
-```python
-class Neo4jToDataHubMigrator:
-    def __init__(self):
-        self.neo4j_client = Neo4jClient()
-        self.datahub_client = DataHubClient()
-        self.entity_cache = {}
-        
-    async def migrate_all(self):
-        # 1. Export Neo4j data
-        sessions = await self.export_sessions()
-        assets = await self.export_assets()
-        entities = await self.export_entities()
-        
-        # 2. Transform to DataHub format
-        transformed_sessions = self.transform_sessions(sessions)
-        transformed_assets = self.transform_assets(assets)
-        transformed_entities = self.transform_entities(entities)
-        
-        # 3. Bulk ingest to DataHub
-        await self.bulk_ingest(transformed_sessions, 'roboticSession')
-        await self.bulk_ingest(transformed_entities, 'roboticEntity')
-        await self.bulk_ingest(transformed_assets, 'roboticAsset')
-        
-        # 4. Rebuild relationships
-        await self.rebuild_lineage()
-        await self.rebuild_references()
-        
-        # 5. Validate migration
-        await self.validate_migration()
-```
-
-### 11.2 Validation Strategy
-
-| Validation Type | Method | Success Criteria |
-|----------------|--------|------------------|
-| Entity Count | Compare counts | 100% match |
-| Property Completeness | Sample validation | >99% complete |
-| Relationship Integrity | Graph traversal | All references valid |
-| Search Functionality | Query comparison | Same results |
-| Performance | Benchmark tests | <2s response time |
-
-### 11.3 Rollback Plan
-
-1. **Pre-Migration Backup**: Full Neo4j database export
-2. **Staged Migration**: Migrate in batches with validation
-3. **Parallel Operation**: Keep Neo4j running during transition
-4. **Quick Rollback**: DNS/proxy switch to revert
-5. **Data Sync**: Incremental sync if rollback needed
-
 ---
 
 ## 12. Technical Considerations
 
-### 12.1 Performance Optimizations
+### 12.1 Critical Implementation Challenges
 
-#### Search Performance
-- Use Elasticsearch aliases for zero-downtime reindexing
-- Implement result caching with Redis
-- Optimize filter queries with proper indexing
-- Use pagination for large result sets
+#### JSON Property Querying Challenge
+**Problem**: DataHub's Elasticsearch doesn't natively support complex JSON queries like Neo4j
+**Solution**: 
+- Implement custom GraphQL resolvers that parse JSON
+- Consider secondary index in PostgreSQL with JSONB columns for complex queries
+- Cache parsed JSON properties for frequently accessed assets
+- Potentially maintain a denormalized view for common filter patterns
 
-#### Ingestion Performance
-- Batch MCPs for bulk ingestion
-- Use async processing with connection pooling
-- Implement checkpoint-based resume
-- Monitor ingestion lag and throughput
+#### Asset-to-Session Discovery Pattern
+**Challenge**: Finding sessions through asset properties requires multi-hop traversal
+**Approach**:
+```python
+# Pattern: Asset (with properties) → Entity → Session
+1. Query assets by table name
+2. Parse JSON properties and filter
+3. Traverse lineage to find parent sessions
+4. Aggregate and deduplicate sessions
+```
 
-#### UI Performance
-- Implement virtual scrolling for large lists
-- Use React.memo for expensive components
-- Lazy load tabs and sections
-- Cache GraphQL queries with Apollo
+#### Schema Management from GCS
+**Challenge**: Dynamic schema loading and version management
+**Solution**:
+- Cache schemas locally with TTL
+- Build schema registry service
+- Version schemas with semantic versioning
+- Handle schema evolution gracefully
 
-### 12.2 Scalability Considerations
+### 12.2 Architecture Trade-offs vs Neo4j
 
-| Component | Current Scale | Target Scale | Strategy |
-|-----------|--------------|--------------|----------|
-| Sessions | 50 | 10,000+ | Pagination, time-based partitioning |
-| Assets | 1,400 | 1,000,000+ | Elasticsearch sharding, caching |
-| Properties | JSON blobs | Structured + JSON | Hybrid storage approach |
-| Relationships | Graph edges | Lineage + aspects | Denormalized for read performance |
+| Aspect | Neo4j (Current) | DataHub | Impact |
+|--------|-----------------|---------|--------|
+| JSON Queries | Native Cypher support | Custom resolvers needed | Higher complexity |
+| Property Filtering | Direct property access | JSON parsing required | Performance overhead |
+| Cross-references | Simple graph traversal | Lineage API traversal | Different patterns |
+| Schema Flexibility | Dynamic properties | PDL validation | More rigid but safer |
+| Discovery Pattern | Graph pattern matching | Search + traversal | Two-step process |
+
+**Key Decision**: Accept these trade-offs for DataHub's benefits (governance, search, enterprise features) but implement custom solutions for asset discovery
 
 ### 12.3 Security & Governance
 
@@ -1166,41 +1279,52 @@ monitoring:
     - slack
 ```
 
-### 12.5 Risk Mitigation
+### 12.5 Critical Risks for Asset Discovery
 
 | Risk | Probability | Impact | Mitigation |
 |------|------------|--------|------------|
-| Data loss during migration | Low | High | Comprehensive backups, validation |
-| Performance degradation | Medium | Medium | Load testing, optimization |
-| User adoption challenges | Medium | Medium | Training, documentation, support |
-| Schema evolution issues | Low | Low | Versioning, backward compatibility |
-| Integration failures | Low | High | Thorough testing, rollback plan |
+| JSON query performance issues | High | High | Implement caching, consider JSONB in PostgreSQL |
+| Complex filter combinations fail | Medium | High | Extensive testing with real queries |
+| Schema mismatch with GCS | Medium | High | Validation pipeline, schema registry |
+| Asset-session traversal timeout | Medium | Medium | Query optimization, result limiting |
+| Loss of Neo4j query capabilities | High | Medium | Document workarounds, custom resolvers |
+
+**Critical Success Factor**: The custom GraphQL resolver for `findSessionsByAssetProperties` MUST perform well
 
 ---
 
 ## Conclusion
 
-This comprehensive transition plan provides a clear path from the Neo4j/GraphQL architecture to DataHub's entity/aspect model. The approach preserves the core value of the current system while leveraging DataHub's enterprise features:
+This implementation plan addresses the fundamental requirement: **finding robotics sessions based on properties of their associated assets**. The key realization is that this is NOT a generic metadata platform but a schema-driven asset discovery system.
 
-### Key Benefits
-1. **Unified Metadata Platform**: Single source of truth for all robotics data
-2. **Enterprise Search**: Powerful full-text and faceted search capabilities
-3. **Governance**: Built-in ownership, policies, and audit trails
-4. **Scalability**: Proven architecture for millions of entities
-5. **Ecosystem**: Rich APIs, SDKs, and integrations
+### Critical Success Factors
 
-### Success Factors
-1. **Phased Approach**: Gradual migration with validation checkpoints
-2. **Custom Entities**: Purpose-built for robotics domain
-3. **Property Strategy**: Hybrid structured/unstructured approach
-4. **UI Preservation**: Maintain familiar user experience
-5. **Performance Focus**: Optimization at every layer
+1. **Correct Structured Properties**: ONLY create properties for collection_metadata fields (6 total)
+2. **JSON Property Storage**: Store ALL asset properties as JSON from Avro schemas
+3. **Custom Discovery Resolver**: The `findSessionsByAssetProperties` resolver is CRITICAL
+4. **Schema Integration**: Must properly fetch and parse Avro schemas from GCS
+5. **Performance Optimization**: JSON parsing and traversal must be fast
 
-### Next Steps
-1. Review and approve the transition plan
-2. Set up DataHub development environment
-3. Begin Phase 1: Foundation implementation
-4. Establish migration timeline and milestones
-5. Assign team resources and responsibilities
+### Why DataHub is Challenging for This Use Case
 
-The transition represents a strategic investment in a modern, scalable metadata platform that will support the growing needs of robotics data management and discovery.
+DataHub's entity/aspect model wasn't designed for complex JSON property queries across related entities. The Neo4j implementation with Cypher provides more natural support for this pattern. However, DataHub can work with custom engineering:
+
+- **Required**: Custom GraphQL resolvers for asset property discovery
+- **Required**: JSON parsing and filtering logic
+- **Required**: Efficient traversal from assets to sessions
+- **Optional**: Secondary PostgreSQL JSONB index for complex queries
+- **Optional**: Caching layer for frequently accessed properties
+
+### Recommended Approach
+
+1. **Acknowledge the Complexity**: This is not a straightforward DataHub use case
+2. **Build Custom Solutions**: Invest in robust custom resolvers and caching
+3. **Consider Hybrid Architecture**: Keep critical discovery queries in a specialized service
+4. **Test Performance Early**: Validate that asset discovery performs acceptably
+5. **Have a Fallback Plan**: Be prepared to maintain Neo4j for complex queries if needed
+
+### Final Assessment
+
+The implementation is **technically feasible but requires significant custom development** for the asset-based discovery pattern. Since this is a greenfield development with fresh data ingestion each time, there are no migration complexities to consider. The value proposition depends on whether DataHub's governance and enterprise features justify the custom development required for asset-based discovery.
+
+**Key Decision Point**: If asset property discovery is the PRIMARY use case, consider whether DataHub is the right tool, or if a hybrid approach (DataHub for catalog + Neo4j for discovery) might be more appropriate.

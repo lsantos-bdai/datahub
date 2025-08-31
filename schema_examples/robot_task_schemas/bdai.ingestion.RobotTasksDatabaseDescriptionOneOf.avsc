@@ -1,0 +1,23 @@
+{
+  "namespace": "bdai.ingestion",
+  "type": "record",
+  "doc": "",
+  "name": "RobotTasksDatabaseDescriptionOneOf",
+  "fields": [
+    {
+      "name": "text",
+      "type":     "string"
+    
+,
+      "doc": ""
+    },
+    {
+      "name": "related_assets",
+      "type":     
+    "bdai.ingestion.object"
+,
+      "doc": ""
+    }
+  ]
+
+}

@@ -1,0 +1,27 @@
+{
+  "namespace": "bdai.ingestion",
+  "type": "record",
+  "doc": "Created time (rich_text)",
+  "name": "BlackmagicDesignStudio4KPROG2CreatedTime",
+  "fields": [
+    {
+      "name": "text",
+      "type":     "string"
+    
+,
+      "doc": ""
+    },
+    {
+      "name": "related_assets",
+      "type":     
+    {
+  "type": "map",
+    "values": "bdai.ingestion.BlackmagicDesignStudio4KPROG2CreatedTimeOneOfRelatedAssetsValue"
+}
+
+,
+      "doc": ""
+    }
+  ]
+
+}

@@ -1,0 +1,73 @@
+{
+  "namespace": "bdai.ingestion",
+  "type": "record",
+  "doc": "",
+  "name": "RobotTasksDatabasePropsInner",
+  "fields": [
+    {
+      "name": "name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "database_id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "ID of related database: 1eeed28d-3849-813a-a3f2-d4fd5da91ef4",
+      "default": null
+    },
+    {
+      "name": "database_name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "directory_name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "directory_id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "platform_name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "platform_id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    }
+  ]
+
+}

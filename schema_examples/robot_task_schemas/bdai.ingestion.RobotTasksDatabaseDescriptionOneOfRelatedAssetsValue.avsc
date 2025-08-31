@@ -1,0 +1,71 @@
+{
+  "namespace": "bdai.ingestion",
+  "type": "record",
+  "doc": "",
+  "name": "RobotTasksDatabaseDescriptionOneOfRelatedAssetsValue",
+  "fields": [
+    {
+      "name": "name",
+      "type":     "string"
+    
+,
+      "doc": ""
+    },
+    {
+      "name": "id",
+      "type":     "string"
+    
+,
+      "doc": ""
+    },
+    {
+      "name": "database_id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "database_name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "directory_name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "directory_id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "platform_name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "platform_id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "",
+      "default": null
+    }
+  ]
+
+}

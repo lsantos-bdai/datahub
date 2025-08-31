@@ -1,0 +1,133 @@
+{
+  "namespace": "bdai.ingestion",
+  "type": "record",
+  "doc": "",
+  "name": "RobotTasksDatabase",
+  "fields": [
+    {
+      "name": "id",
+      "type":     "string"
+    
+,
+      "doc": "Unique identifier for the record"
+    },
+    {
+      "name": "gripper_uni_or_bi",
+      "type": ["null",     {
+  "type": "array",
+      "items": {
+  "type": "enum",
+  "name": "RobotTasksDatabase_gripperUnderscoreuniUnderscoreorUnderscorebi",
+  "symbols": [
+        "Bimanual",
+        "Unimanual",
+        "Mobile"
+  ]
+}
+
+}
+
+    
+  
+],
+      "doc": "Gripper (Uni or Bi) (multi_select)",
+      "default": null
+    },
+    {
+      "name": "skills_db",
+      "type": ["null",     {
+  "type": "array",
+      "items": "bdai.ingestion.RobotTasksDatabaseSkillsDbInner"
+}
+
+    
+],
+      "doc": "Skills DB (relation)",
+      "default": null
+    },
+    {
+      "name": "description",
+      "type": ["null",     
+    "bdai.ingestion.RobotTasksDatabaseDescription"
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "props",
+      "type": ["null",     {
+  "type": "array",
+      "items": "bdai.ingestion.RobotTasksDatabasePropsInner"
+}
+
+    
+],
+      "doc": "Props (relation)",
+      "default": null
+    },
+    {
+      "name": "notes",
+      "type": ["null",     
+    "bdai.ingestion.RobotTasksDatabaseNotes"
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "name",
+      "type":     "string"
+    
+,
+      "doc": "Name (title)"
+    },
+    {
+      "name": "database_id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Context database_id",
+      "default": null
+    },
+    {
+      "name": "database_name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Context database_name",
+      "default": null
+    },
+    {
+      "name": "directory_name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Context directory_name",
+      "default": null
+    },
+    {
+      "name": "directory_id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Context directory_id",
+      "default": null
+    },
+    {
+      "name": "platform_name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Context platform_name",
+      "default": null
+    },
+    {
+      "name": "platform_id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Context platform_id",
+      "default": null
+    }
+  ]
+
+}

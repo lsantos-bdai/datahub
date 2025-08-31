@@ -1,0 +1,162 @@
+{
+  "namespace": "bdai.ingestion",
+  "type": "record",
+  "doc": "",
+  "name": "BlackmagicDesignStudio4KPROG2",
+  "fields": [
+    {
+      "name": "id",
+      "type":     "string"
+    
+,
+      "doc": "Unique identifier for the record"
+    },
+    {
+      "name": "serial_number",
+      "type": ["null",     "double"
+    
+],
+      "doc": "Serial Number (number)",
+      "default": null
+    },
+    {
+      "name": "model",
+      "type": ["null",   {
+  "type": "enum",
+  "name": "BlackmagicDesignStudio4KPROG2_model",
+  "symbols": [
+        "Blackmagic_Micro_Studio_Camera_4k",
+        "Blackmagic_Studio_Camera_4k"
+  ]
+}
+
+],
+      "doc": "Model (select)",
+      "default": null
+    },
+    {
+      "name": "last_edited_time_1",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Last edited time 1 (last_edited_time)",
+      "default": null
+    },
+    {
+      "name": "last_edited_by",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Last edited by (last_edited_by)",
+      "default": null
+    },
+    {
+      "name": "created_time",
+      "type": ["null",     
+    "bdai.ingestion.BlackmagicDesignStudio4KPROG2CreatedTime"
+],
+      "doc": "",
+      "default": null
+    },
+    {
+      "name": "condition",
+      "type": ["null",   {
+  "type": "enum",
+  "name": "BlackmagicDesignStudio4KPROG2_condition",
+  "symbols": [
+        "Good"
+  ]
+}
+
+],
+      "doc": "Condition (select)",
+      "default": null
+    },
+    {
+      "name": "status",
+      "type": ["null",   {
+  "type": "enum",
+  "name": "BlackmagicDesignStudio4KPROG2_status",
+  "symbols": [
+        "Working"
+  ]
+}
+
+],
+      "doc": "Status  (select)",
+      "default": null
+    },
+    {
+      "name": "show_as_in_use",
+      "type": ["null",     "boolean"
+    
+],
+      "doc": "Show as In Use (checkbox)",
+      "default": null
+    },
+    {
+      "name": "show_as_available",
+      "type": ["null",     "boolean"
+    
+],
+      "doc": "Show as Available (checkbox)",
+      "default": null
+    },
+    {
+      "name": "name",
+      "type":     "string"
+    
+,
+      "doc": "Name (title)"
+    },
+    {
+      "name": "database_id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Context database_id",
+      "default": null
+    },
+    {
+      "name": "database_name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Context database_name",
+      "default": null
+    },
+    {
+      "name": "directory_name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Context directory_name",
+      "default": null
+    },
+    {
+      "name": "directory_id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Context directory_id",
+      "default": null
+    },
+    {
+      "name": "platform_name",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Context platform_name",
+      "default": null
+    },
+    {
+      "name": "platform_id",
+      "type": ["null",     "string"
+    
+],
+      "doc": "Context platform_id",
+      "default": null
+    }
+  ]
+
+}
