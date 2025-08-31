@@ -823,50 +823,132 @@ type RoboticEntity {
 }
 ```
 
-### 8.3 Asset Property Query Implementation
+### 8.3 Elasticsearch-Based Implementation (Recommended Route)
 
-```python
-class RoboticGraphQLResolver:
-    def find_sessions_by_asset_properties(self, info, asset_filters, session_filters=None, limit=100):
-        """Find sessions through asset property matching"""
+```java
+public class FindSessionsByAssetPropertiesResolver 
+    implements DataFetcher<CompletableFuture<SessionSearchResult>> {
+    
+    private final EntityClient entityClient;
+    private final SearchClient searchClient;
+    private final AssetPropertyCache cache;
+    
+    @Override
+    public CompletableFuture<SessionSearchResult> get(DataFetchingEnvironment env) {
+        List<AssetPropertyFilter> filters = env.getArgument("assetFilters");
+        Integer limit = env.getArgument("limit");
         
-        # CRITICAL: This is the core discovery pattern
-        # Users want: "Find sessions with Spot robots having firmware v4_1_1"
-        
-        matching_sessions = set()
-        
-        for filter in asset_filters:
-            # 1. Search for assets with matching properties
-            asset_query = {
-                "entity": "roboticAsset",
-                "filters": [
-                    {"field": "tableName", "value": filter.tableName}
-                ]
+        return CompletableFuture.supplyAsync(() -> {
+            Set<String> matchingSessions = new HashSet<>();
+            
+            for (AssetPropertyFilter filter : filters) {
+                // Step 1: Build search query for flattened properties
+                String searchQuery = buildPropertySearchQuery(filter);
+                
+                // Check cache first
+                String cacheKey = filter.getTableName() + ":" + searchQuery;
+                Set<String> cachedAssets = cache.getCachedAssets(cacheKey);
+                
+                if (cachedAssets != null) {
+                    matchingSessions.addAll(getSessionsFromAssets(cachedAssets));
+                    continue;
+                }
+                
+                // Step 2: Search Elasticsearch for matching assets
+                SearchResult assets = searchClient.searchAcrossEntities(
+                    List.of("roboticAsset"),
+                    searchQuery,
+                    buildTableFilter(filter.getTableName()),
+                    0, 1000
+                );
+                
+                Set<String> assetUrns = new HashSet<>();
+                
+                // Step 3: Additional filtering if needed for complex properties
+                for (SearchEntity asset : assets.getEntities()) {
+                    if (requiresJsonParsing(filter)) {
+                        // Parse JSON for nested properties
+                        String properties = getCustomProperty(asset, "properties");
+                        if (matchesJsonProperty(properties, filter)) {
+                            assetUrns.add(asset.getEntity());
+                        }
+                    } else {
+                        assetUrns.add(asset.getEntity());
+                    }
+                }
+                
+                // Cache the results
+                cache.putAssets(cacheKey, assetUrns);
+                
+                // Step 4: Traverse to parent sessions via lineage
+                Set<String> sessions = traverseToSessions(assetUrns);
+                matchingSessions.addAll(sessions);
             }
             
-            assets = self.datahub_client.search(asset_query)
-            
-            # 2. Parse JSON properties and filter
-            for asset in assets:
-                properties = json.loads(asset.customProperties.get('properties', '{}'))
-                if self.match_json_property(properties, filter.property, filter.value, filter.operator):
-                    # 3. Traverse to parent session via lineage
-                    session_urn = self.get_parent_session(asset.urn)
-                    if session_urn:
-                        matching_sessions.add(session_urn)
-        
-        # 4. Apply session-level filters (collection_metadata)
-        if session_filters:
-            matching_sessions = self.apply_session_filters(matching_sessions, session_filters)
-        
-        # 5. Return paginated results
-        return self.paginate_sessions(list(matching_sessions), limit)
+            // Step 5: Intersect results based on filter logic
+            return buildSessionResult(matchingSessions, limit);
+        });
+    }
     
-    def match_json_property(self, properties, path, value, operator):
-        """Match JSON property using dot notation path"""
-        # Handle paths like "wifi_ip.text" or simple "firmware"
-        # Support operators: EQUALS, CONTAINS, GREATER_THAN, etc.
-        pass
+    private String buildPropertySearchQuery(AssetPropertyFilter filter) {
+        // For MVP: Use flattened key=value format
+        // Properties stored as: "firmware=v4_1_1", "color=mauve"
+        return String.format("%s=%s", filter.getProperty(), filter.getValue());
+    }
+    
+    private Set<String> traverseToSessions(Set<String> assetUrns) {
+        Set<String> sessionUrns = new HashSet<>();
+        
+        for (String assetUrn : assetUrns) {
+            // Use DataHub's lineage API for traversal
+            LineageResult lineage = entityClient.getLineage(
+                assetUrn,
+                LineageDirection.UPSTREAM,
+                0,  // offset
+                1,  // depth - immediate parent only
+                100 // max results
+            );
+            
+            // Extract session URNs from lineage
+            for (LineageRelationship rel : lineage.getRelationships()) {
+                if (isRoboticSession(rel.getEntity())) {
+                    sessionUrns.add(rel.getEntity());
+                }
+            }
+        }
+        
+        return sessionUrns;
+    }
+}
+```
+
+#### Property Storage During Ingestion (Flattened Format)
+
+```python
+def store_asset_with_flattened_properties(self, asset_data, table_name):
+    """Store asset with flattened properties for Elasticsearch querying"""
+    
+    # Original properties
+    properties = {
+        "firmware": "v4_1_1",
+        "serial_number": 40750020,
+        "wifi_ip": {"text": "10.17.30.67"}
+    }
+    
+    # Flatten for Elasticsearch (stored in customProperties)
+    flattened = {
+        "firmware=v4_1_1": "true",
+        "serial_number=40750020": "true",
+        "wifi_ip.text=10.17.30.67": "true",
+        "properties": json.dumps(properties)  # Keep original for complex queries
+    }
+    
+    asset_mcp = MetadataChangeProposalWrapper(
+        entityUrn=asset_urn,
+        aspect=CustomProperties(customProperties=flattened)
+    )
+    
+    self.datahub_client.emit_mcp(asset_mcp)
 ```
 
 ---
@@ -1066,152 +1148,293 @@ asset.customProperties = {
 }
 ```
 
-### Critical Custom Resolver
+### Critical Custom Resolver Implementation
 
-The entire system depends on this custom GraphQL resolver:
+The entire system depends on this custom GraphQL resolver, implemented in phases:
 
-```python
-def findSessionsByAssetProperties(asset_filters):
-    """
-    Core discovery function - MUST be optimized
-    """
-    # This is where DataHub differs most from Neo4j
-    # Neo4j: Single Cypher query with JSON matching
-    # DataHub: Multi-step process with custom logic
+#### Phase 1: Elasticsearch-Based MVP
+```java
+// Wire in GmsGraphQLEngine.java
+public class GmsGraphQLEngine {
+    private void configureQueryResolvers(RuntimeWiring.Builder builder) {
+        builder.type("Query", typeWiring -> typeWiring
+            .dataFetcher("findSessionsByAssetProperties", 
+                new FindSessionsByAssetPropertiesResolver(
+                    this.entityClient,
+                    this.searchClient,
+                    new AssetPropertyCache()  // Caffeine cache
+                )
+            )
+        );
+    }
+}
+```
+
+#### Phase 2: PostgreSQL JSONB Enhancement (When Needed)
+```java
+// Enhanced resolver with PostgreSQL for complex queries
+public class EnhancedAssetPropertyResolver extends FindSessionsByAssetPropertiesResolver {
+    private final PostgresAssetPropertyService postgresService;
     
-    sessions = set()
-    for filter in asset_filters:
-        # Step 1: Get all assets of this table type
-        assets = search_by_table(filter.table_name)
-        
-        # Step 2: Parse and filter by JSON properties
-        matching = parse_and_filter_json(assets, filter)
-        
-        # Step 3: Traverse to sessions
-        for asset in matching:
-            session = traverse_to_session(asset)
-            sessions.add(session)
+    @Override
+    protected Set<String> findMatchingAssets(AssetPropertyFilter filter) {
+        if (isComplexQuery(filter)) {
+            // Use PostgreSQL JSONB for complex queries
+            return postgresService.queryByJsonProperty(
+                filter.getTableName(),
+                filter.getProperty(), 
+                filter.getOperator(),
+                filter.getValue()
+            );
+        } else {
+            // Fall back to Elasticsearch for simple queries
+            return super.findMatchingAssets(filter);
+        }
+    }
+}
+```
+
+#### Caching Strategy
+```java
+@Component
+public class AssetPropertyCache {
+    private final Cache<String, Set<String>> propertyToAssetsCache;
+    private final Cache<String, String> assetToSessionCache;
     
-    return intersect_results_by_filter_logic(sessions)
+    public AssetPropertyCache() {
+        this.propertyToAssetsCache = Caffeine.newBuilder()
+            .maximumSize(10_000)
+            .expireAfterWrite(5, TimeUnit.MINUTES)
+            .recordStats()  // Enable metrics
+            .build();
+            
+        this.assetToSessionCache = Caffeine.newBuilder()
+            .maximumSize(50_000)
+            .expireAfterWrite(10, TimeUnit.MINUTES)
+            .recordStats()
+            .build();
+    }
+}
 ```
 
 ---
 
-## 11. Implementation Roadmap
+## 11. Implementation Roadmap (Recommended Phased Approach)
 
-### Phase 1: Foundation (Week 1-2)
+### Phase 1: MVP with Elasticsearch (Weeks 1-2)
 
 #### Tasks
-- [ ] Create PDL schema definitions for 4 custom entities (roboticSession, roboticAsset, roboticEntity, roboticTable)
+- [ ] Create PDL schema definitions for 4 custom entities
 - [ ] Register entities in entity-registry.yml
-- [ ] Build and deploy metadata models
-- [ ] Setup development environment with DataHub
-- [ ] Create structured properties for collection_metadata fields ONLY
-- [ ] Implement Avro schema fetching from GCS
+- [ ] Implement property flattening during ingestion
+- [ ] Create Elasticsearch-based findSessionsByAssetProperties resolver
+- [ ] Build lineage traversal logic
+- [ ] Implement basic caching with Caffeine
+- [ ] Create structured properties for collection_metadata ONLY
 
 #### Deliverables
 - Working PDL models compiled and deployed
-- Entity registration complete
-- Collection_metadata structured properties registered (6 properties)
-- GCS schema fetching operational
+- Elasticsearch resolver operational
+- Basic property queries working (equality only)
+- Response time < 2 seconds for simple queries
+- Handles 50 sessions with 1,400 assets
 
-### Phase 2: Data Ingestion (Week 2-3)
+#### Success Criteria
+- Can query: "Find sessions with Spot robots having firmware=v4_1_1"
+- Can query: "Find sessions with props having color=mauve"
+- Basic AND/OR logic between filters
+- Results return within 2 seconds
 
-#### Tasks
-- [ ] Parse Avro schemas to understand asset structures
-- [ ] Implement session ingestion with collection_metadata extraction
-- [ ] Create asset ingestion storing ALL properties as JSON
-- [ ] Build lineage: Asset → Entity → Session → Table
-- [ ] Implement cross-reference resolution within sessions
-- [ ] Add schema validation for asset properties
-
-#### Deliverables
-- Schema-aware ingestion pipeline operational
-- All 50 sessions ingested with correct collection_metadata
-- ~1,400 assets with JSON properties from schemas
-- Proper relationship graph for discovery
-
-### Phase 3: Critical API Development (Week 3-4)
+### Phase 2: Enhanced Queries with PostgreSQL JSONB (Weeks 3-4)
 
 #### Tasks
-- [ ] Implement findSessionsByAssetProperties resolver (CRITICAL)
-- [ ] Create JSON property matching logic for asset filtering
-- [ ] Build lineage traversal from assets to sessions
-- [ ] Add property discovery endpoints for each table
-- [ ] Implement BigQuery SQL generation from asset filters
-- [ ] Add caching for JSON parsing and property extraction
+- [ ] Set up PostgreSQL with JSONB support
+- [ ] Implement Kafka consumer for PostgreSQL sync
+- [ ] Create JSONB indexes for performance
+- [ ] Extend resolver to use PostgreSQL for complex queries
+- [ ] Support operators: CONTAINS, GREATER_THAN, IN
+- [ ] Implement nested property queries
+- [ ] Add query complexity detection
 
 #### Deliverables
-- Asset-based session discovery working
-- JSON property queries operational
-- Dynamic schema discovery APIs
-- SQL generation for cross-table queries
+- PostgreSQL JSONB tables created and indexed
+- Kafka sync consumer operational
+- Complex JSON queries supported
+- Response time < 1 second for most queries
+- Handles nested properties and arrays
 
-### Phase 4: Frontend for Asset Discovery (Week 4-6)
+#### Success Criteria
+- Can query: "firmware > v4_0_0"
+- Can query: "tags CONTAINS 'capture'"
+- Can query nested: "wifi_ip.text = '10.17.30.67'"
+- Array queries: "color IN ['mauve', 'teal']"
+
+### Phase 3: Scale Optimization (Weeks 5-6)
 
 #### Tasks
-- [ ] Create dynamic filter components based on table schemas
-- [ ] Build session discovery UI with asset property filters
-- [ ] Implement collection_metadata filters (episodes, location, task)
-- [ ] Add schema-aware property selectors per table
-- [ ] Create "Find sessions by asset properties" interface
-- [ ] Add BigQuery SQL preview and export
-- [ ] Port existing Neo4j UI patterns
+- [ ] Implement multi-tier caching strategy
+- [ ] Add query result pagination
+- [ ] Optimize lineage traversal with batch queries
+- [ ] Implement query monitoring and metrics
+- [ ] Add rate limiting and query timeout
+- [ ] Consider Neo4j sidecar if graph patterns emerge
+- [ ] Performance testing with 10,000+ sessions
 
 #### Deliverables
-- Dynamic asset property filters per table
-- Session discovery through asset properties
-- Schema-driven UI components
+- Multi-tier cache operational (L1: in-memory, L2: Redis)
+- Query metrics dashboard in Grafana
+- Optimized for concurrent users
+- Sub-second response for cached queries
+- Handles 10,000+ sessions
+
+#### Success Criteria
+- P50 latency < 500ms
+- P95 latency < 2 seconds
+- Supports 100 concurrent queries
+- Cache hit rate > 60%
+- No timeouts under normal load
+
+### Phase 4: Frontend Integration (Weeks 6-7)
+
+#### Tasks
+- [ ] Build dynamic filter UI components
+- [ ] Implement session discovery interface
+- [ ] Add property value autocomplete
+- [ ] Create BigQuery SQL export
+- [ ] Add saved searches functionality
+- [ ] Implement filter templates for common queries
+
+#### Deliverables
+- Dynamic asset property filters
+- Session discovery UI complete
 - SQL generation and export
+- Saved searches functionality
 
-### Phase 5: Testing & Validation (Week 6-7)
+### Phase 5: Production Readiness (Week 8)
 
 #### Tasks
-- [ ] Data validation (completeness, accuracy)
-- [ ] Performance testing (search, filters, lineage)
-- [ ] User acceptance testing
-- [ ] Documentation creation
-- [ ] Training materials preparation
-- [ ] Bug fixes and optimizations
+- [ ] Complete integration testing
+- [ ] Load testing with production data volume
+- [ ] Security review and penetration testing
+- [ ] Documentation and runbooks
+- [ ] Training for operations team
+- [ ] Rollout plan with feature flags
 
 #### Deliverables
-- Test reports
-- Performance benchmarks
-- User feedback incorporated
+- All tests passing
+- Performance SLAs met
+- Security review complete
 - Documentation complete
+- Team trained
 
 ---
 
 ## 12. Technical Considerations
 
-### 12.1 Critical Implementation Challenges
+### 12.1 Implementation Details for Recommended Route
 
-#### JSON Property Querying Challenge
-**Problem**: DataHub's Elasticsearch doesn't natively support complex JSON queries like Neo4j
-**Solution**: 
-- Implement custom GraphQL resolvers that parse JSON
-- Consider secondary index in PostgreSQL with JSONB columns for complex queries
-- Cache parsed JSON properties for frequently accessed assets
-- Potentially maintain a denormalized view for common filter patterns
+#### PostgreSQL JSONB Setup (Phase 2)
+```sql
+-- Create asset properties table
+CREATE TABLE asset_properties (
+  urn TEXT PRIMARY KEY,
+  entity_urn TEXT NOT NULL,
+  session_urn TEXT NOT NULL,
+  table_name TEXT NOT NULL,
+  properties JSONB NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
 
-#### Asset-to-Session Discovery Pattern
-**Challenge**: Finding sessions through asset properties requires multi-hop traversal
-**Approach**:
-```python
-# Pattern: Asset (with properties) → Entity → Session
-1. Query assets by table name
-2. Parse JSON properties and filter
-3. Traverse lineage to find parent sessions
-4. Aggregate and deduplicate sessions
+-- Create indexes for performance
+CREATE INDEX idx_table_name ON asset_properties(table_name);
+CREATE INDEX idx_session_urn ON asset_properties(session_urn);
+CREATE GIN INDEX idx_properties ON asset_properties(properties);
+
+-- Example queries
+-- Find by exact match
+SELECT DISTINCT session_urn FROM asset_properties 
+WHERE table_name = 'spot_db_v1' 
+AND properties @> '{"firmware": "v4_1_1"}';
+
+-- Find by nested property
+SELECT DISTINCT session_urn FROM asset_properties
+WHERE table_name = 'spot_db_v1'
+AND properties @@ '$.wifi_ip.text == "10.17.30.67"';
+
+-- Find by array contains
+SELECT DISTINCT session_urn FROM asset_properties
+WHERE table_name = 'props_db_v1'
+AND properties @? '$.color[*] ? (@ == "mauve")';
 ```
 
-#### Schema Management from GCS
-**Challenge**: Dynamic schema loading and version management
-**Solution**:
-- Cache schemas locally with TTL
-- Build schema registry service
-- Version schemas with semantic versioning
-- Handle schema evolution gracefully
+#### Kafka Sync Consumer (Phase 2)
+```java
+@Component
+public class PostgresAssetSyncConsumer {
+    private final JdbcTemplate jdbcTemplate;
+    
+    @KafkaListener(topics = "MetadataChangeLog_Versioned_v1")
+    public void syncToPostgres(ConsumerRecord<String, GenericRecord> record) {
+        if (!isRoboticAsset(record)) return;
+        
+        RoboticAssetInfo asset = parseAsset(record);
+        
+        jdbcTemplate.update(
+            "INSERT INTO asset_properties (urn, entity_urn, session_urn, table_name, properties) " +
+            "VALUES (?, ?, ?, ?, ?::jsonb) " +
+            "ON CONFLICT (urn) DO UPDATE SET " +
+            "properties = EXCLUDED.properties, updated_at = NOW()",
+            asset.getUrn(),
+            asset.getEntityUrn(),
+            asset.getSessionUrn(),
+            asset.getTableName(),
+            asset.getProperties()
+        );
+    }
+}
+```
+
+#### Performance Monitoring (Phase 3)
+```java
+@Component
+public class QueryPerformanceMonitor {
+    private final MeterRegistry meterRegistry;
+    
+    @Around("@annotation(MonitorQuery)")
+    public Object monitorQuery(ProceedingJoinPoint joinPoint) throws Throwable {
+        Timer.Sample sample = Timer.start(meterRegistry);
+        
+        try {
+            Object result = joinPoint.proceed();
+            
+            // Record success metrics
+            sample.stop(meterRegistry.timer("asset.query.duration",
+                "status", "success",
+                "method", joinPoint.getSignature().getName()
+            ));
+            
+            return result;
+        } catch (Exception e) {
+            // Record failure metrics
+            sample.stop(meterRegistry.timer("asset.query.duration",
+                "status", "failure",
+                "error", e.getClass().getSimpleName()
+            ));
+            throw e;
+        }
+    }
+}
+```
+
+#### Query Complexity Detection
+```java
+private boolean isComplexQuery(AssetPropertyFilter filter) {
+    return filter.getOperator() != FilterOperator.EQUALS ||
+           filter.getProperty().contains(".") ||  // Nested property
+           filter.getValue() instanceof List ||     // Array value
+           requiresNumericComparison(filter);      // > < operators
+}
 
 ### 12.2 Architecture Trade-offs vs Neo4j
 
@@ -1291,6 +1514,93 @@ monitoring:
 
 **Critical Success Factor**: The custom GraphQL resolver for `findSessionsByAssetProperties` MUST perform well
 
+### 12.6 GraphQL Schema and Wiring
+
+#### GraphQL Schema Definition
+```graphql
+# In entity.graphql or robotics.graphql
+extend type Query {
+  findSessionsByAssetProperties(
+    assetFilters: [AssetPropertyFilter!]!
+    sessionFilters: SessionFilter
+    limit: Int = 100
+    offset: Int = 0
+    sortBy: SessionSortField = COLLECTED_AT
+    sortOrder: SortOrder = DESC
+  ): RoboticSessionConnection!
+}
+
+input AssetPropertyFilter {
+  tableName: String!        # e.g., "spot_db_v1"
+  property: String!          # JSON path e.g., "firmware" or "wifi_ip.text"
+  operator: FilterOperator!  # EQUALS, CONTAINS, GREATER_THAN, etc.
+  value: JSON!
+  negated: Boolean = false
+}
+
+enum FilterOperator {
+  EQUALS
+  NOT_EQUALS
+  CONTAINS
+  NOT_CONTAINS
+  GREATER_THAN
+  LESS_THAN
+  EXISTS
+  NOT_EXISTS
+  IN
+  NOT_IN
+}
+
+type RoboticSessionConnection {
+  edges: [RoboticSessionEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+  facets: [PropertyFacet!]
+}
+
+type RoboticSessionEdge {
+  node: RoboticSession!
+  cursor: String!
+}
+
+type PropertyFacet {
+  fieldName: String!
+  values: [FacetValue!]!
+}
+```
+
+#### Testing Strategy
+```java
+@Test
+public void testFindSessionsByAssetProperties() {
+    // Given
+    List<AssetPropertyFilter> filters = List.of(
+        new AssetPropertyFilter("spot_db_v1", "firmware", EQUALS, "v4_1_1"),
+        new AssetPropertyFilter("props_db_v1", "color", CONTAINS, "mauve")
+    );
+    
+    DataFetchingEnvironment mockEnv = mock(DataFetchingEnvironment.class);
+    when(mockEnv.getArgument("assetFilters")).thenReturn(filters);
+    when(mockEnv.getArgument("limit")).thenReturn(100);
+    
+    // When
+    SessionSearchResult result = resolver.get(mockEnv).get();
+    
+    // Then
+    assertNotNull(result);
+    assertTrue(result.getTotalCount() > 0);
+    assertEquals("Expected session URN", result.getEdges().get(0).getNode().getUrn());
+}
+
+@Test
+public void testPerformanceUnderLoad() {
+    // Test with 1000 concurrent queries
+    // Assert P95 < 2 seconds
+    // Assert no memory leaks
+    // Assert cache effectiveness > 60%
+}
+```
+
 ---
 
 ## Conclusion
@@ -1315,13 +1625,31 @@ DataHub's entity/aspect model wasn't designed for complex JSON property queries 
 - **Optional**: Secondary PostgreSQL JSONB index for complex queries
 - **Optional**: Caching layer for frequently accessed properties
 
-### Recommended Approach
+### Recommended Implementation Approach
 
-1. **Acknowledge the Complexity**: This is not a straightforward DataHub use case
-2. **Build Custom Solutions**: Invest in robust custom resolvers and caching
-3. **Consider Hybrid Architecture**: Keep critical discovery queries in a specialized service
-4. **Test Performance Early**: Validate that asset discovery performs acceptably
-5. **Have a Fallback Plan**: Be prepared to maintain Neo4j for complex queries if needed
+1. **Start with Elasticsearch MVP** (Phase 1)
+   - Implement property flattening during ingestion
+   - Use simple key=value queries
+   - Focus on getting basic discovery working
+   - Validate performance with real data
+
+2. **Add PostgreSQL JSONB for Complex Queries** (Phase 2)
+   - Set up as secondary index for complex JSON operations
+   - Sync via Kafka consumers
+   - Use for nested properties and array queries
+   - Keep Elasticsearch for simple queries
+
+3. **Optimize for Scale** (Phase 3)
+   - Implement multi-tier caching (Caffeine + Redis)
+   - Add query monitoring and metrics
+   - Consider Neo4j sidecar only if graph patterns become complex
+   - Focus on sub-second response times
+
+4. **Monitor and Iterate**
+   - Track query patterns to optimize common paths
+   - Pre-compute frequently used aggregations
+   - Adjust caching strategies based on usage
+   - Be prepared to add specialized indexes
 
 ### Final Assessment
 
