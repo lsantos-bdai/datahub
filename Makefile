@@ -95,11 +95,11 @@ clean:
 		echo "❌ Cancelled"; \
 	fi
 
-# Install robotics ingestion
+# Install robotics ingestion with GCS dependencies
 install:
-	@echo "📦 Installing robotics ingestion package..."
+	@echo "📦 Installing robotics ingestion package with GCS support..."
 	@echo "⚠️  Make sure you have activated your virtual environment!"
-	@cd metadata-ingestion && uv pip install -e .
+	@cd metadata-ingestion && uv pip install -e ".[robotics-session,robotics-schema]"
 	@echo "✅ Installation complete"
 
 # Create structured properties

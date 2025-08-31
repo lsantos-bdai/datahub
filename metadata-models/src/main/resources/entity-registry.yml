@@ -759,6 +759,7 @@ entities:
     aspects:
       - roboticTableInfo
       - schemaMetadata
+      - status
       - upstreamLineage
       - browsePaths
       - browsePathsV2

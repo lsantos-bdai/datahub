@@ -28,7 +28,6 @@ from datahub.ingestion.source.state.stateful_ingestion_base import (
 )
 from datahub.metadata.com.linkedin.pegasus2avro.common import TimeStamp
 from datahub.metadata.schema_classes import (
-    CustomPropertiesClass,
     StatusClass,
     UpstreamClass,
     UpstreamLineageClass,

@@ -19,6 +19,7 @@ from datahub.metadata.schema_classes import (
     ArrayTypeClass,
     BooleanTypeClass,
     NumberTypeClass,
+    OtherSchemaClass,
     RecordTypeClass,
     SchemaFieldClass,
     SchemaFieldDataTypeClass,
@@ -248,8 +249,8 @@ class RoboticsSchemaSource(Source):
             platform=make_data_platform_urn(self.platform),
             version=0,
             hash="",
-            platformSchema=SchemaMetadataClass.PlatformSchema(
-                documentSchema=json.dumps(avro_schema, indent=2)
+            platformSchema=OtherSchemaClass(
+                rawSchema=json.dumps(avro_schema, indent=2)
             ),
             fields=schema_fields,
             primaryKeys=[],
@@ -330,9 +331,14 @@ class RoboticsSchemaSource(Source):
             'boolean': BooleanTypeClass(),
         }
         
-        return SchemaFieldDataTypeClass(
-            type=type_mapping.get(avro_type, StringTypeClass())
-        )
+        # Only use type_mapping if avro_type is a string
+        if isinstance(avro_type, str):
+            return SchemaFieldDataTypeClass(
+                type=type_mapping.get(avro_type, StringTypeClass())
+            )
+        else:
+            # For complex types (dict), default to StringTypeClass
+            return SchemaFieldDataTypeClass(type=StringTypeClass())
     
     def _is_nullable(self, avro_type) -> bool:
         """Check if an Avro type is nullable."""

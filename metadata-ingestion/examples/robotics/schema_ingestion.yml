@@ -2,7 +2,7 @@
 # This fetches Avro schemas from GCS and creates roboticTable entities with schema metadata
 
 source:
-  type: robotics.schema_source
+  type: robotics-schema
   config:
     # GCS configuration (optional - will use local fallback if not available)
     gcs_bucket: "schema-management-mle-sandbox-401920"
