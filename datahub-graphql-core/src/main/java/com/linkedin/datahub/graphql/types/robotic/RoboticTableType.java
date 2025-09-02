@@ -9,8 +9,8 @@ import com.linkedin.datahub.graphql.QueryContext;
 import com.linkedin.datahub.graphql.generated.Entity;
 import com.linkedin.datahub.graphql.generated.EntityType;
 import com.linkedin.datahub.graphql.generated.RoboticTable;
-import com.linkedin.datahub.graphql.types.SearchableEntityType;
 import com.linkedin.datahub.graphql.resolvers.ResolverUtils;
+import com.linkedin.datahub.graphql.types.SearchableEntityType;
 import com.linkedin.datahub.graphql.types.mappers.AutoCompleteResultsMapper;
 import com.linkedin.datahub.graphql.types.mappers.UrnSearchResultsMapper;
 import com.linkedin.entity.EntityResponse;
@@ -41,7 +41,7 @@ public class RoboticTableType implements SearchableEntityType<RoboticTable, Stri
           BROWSE_PATHS_V2_ASPECT_NAME);
 
   private static final String ENTITY_NAME = "roboticTable";
-  
+
   private final EntityClient entityClient;
 
   public RoboticTableType(final EntityClient entityClient) {
@@ -125,11 +125,7 @@ public class RoboticTableType implements SearchableEntityType<RoboticTable, Stri
       throws Exception {
     final com.linkedin.metadata.query.AutoCompleteResult result =
         entityClient.autoComplete(
-            context.getOperationContext(),
-            ENTITY_NAME,
-            query,
-            filters,
-            limit);
+            context.getOperationContext(), ENTITY_NAME, query, filters, limit);
     return AutoCompleteResultsMapper.map(context, result);
   }
 }
