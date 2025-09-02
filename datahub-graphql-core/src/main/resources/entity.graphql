@@ -1320,6 +1320,26 @@ enum EntityType {
   OTHER
 
   """
+  The Robotic Session Entity
+  """
+  ROBOTIC_SESSION
+
+  """
+  The Robotic Asset Entity
+  """
+  ROBOTIC_ASSET
+
+  """
+  The Robotic Entity Entity
+  """
+  ROBOTIC_ENTITY
+
+  """
+  The Robotic Table Entity
+  """
+  ROBOTIC_TABLE
+
+  """
   A Business Attribute
   """
   BUSINESS_ATTRIBUTE

@@ -1,0 +1,24 @@
+namespace com.linkedin.metadata.snapshot
+
+import com.linkedin.common.RoboticAssetUrn
+import com.linkedin.metadata.aspect.RoboticAssetAspect
+
+/**
+ * A metadata snapshot for a specific RoboticAsset entity.
+ */
+@Entity = {
+  "name": "roboticAsset",
+  "keyAspect": "roboticAssetKey"
+}
+record RoboticAssetSnapshot {
+
+  /**
+   * URN for the entity the metadata snapshot is associated with.
+   */
+  urn: RoboticAssetUrn
+
+  /**
+   * The list of metadata aspects associated with the roboticAsset. Depending on the use case, this can either be all, or a selection, of supported aspects.
+   */
+  aspects: array[RoboticAssetAspect]
+}

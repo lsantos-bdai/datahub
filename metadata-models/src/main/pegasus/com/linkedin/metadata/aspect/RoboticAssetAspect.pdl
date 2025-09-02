@@ -1,0 +1,22 @@
+namespace com.linkedin.metadata.aspect
+
+import com.linkedin.robotic.key.RoboticAssetKey
+import com.linkedin.robotic.asset.RoboticAssetInfo
+import com.linkedin.common.Status
+import com.linkedin.structured.StructuredProperties
+import com.linkedin.common.BrowsePaths
+import com.linkedin.common.BrowsePathsV2
+import com.linkedin.dataset.UpstreamLineage
+
+/**
+ * A union of all supported metadata aspects for a RoboticAsset
+ */
+typeref RoboticAssetAspect = union[
+  RoboticAssetKey,
+  RoboticAssetInfo,
+  Status,
+  StructuredProperties,
+  BrowsePaths,
+  BrowsePathsV2,
+  UpstreamLineage
+]

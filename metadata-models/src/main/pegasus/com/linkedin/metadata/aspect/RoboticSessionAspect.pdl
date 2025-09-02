@@ -1,0 +1,20 @@
+namespace com.linkedin.metadata.aspect
+
+import com.linkedin.robotic.key.RoboticSessionKey
+import com.linkedin.robotic.session.RoboticSessionInfo
+import com.linkedin.common.Status
+import com.linkedin.structured.StructuredProperties
+import com.linkedin.common.BrowsePaths
+import com.linkedin.common.BrowsePathsV2
+
+/**
+ * A union of all supported metadata aspects for a RoboticSession
+ */
+typeref RoboticSessionAspect = union[
+  RoboticSessionKey,
+  RoboticSessionInfo,
+  Status,
+  StructuredProperties,
+  BrowsePaths,
+  BrowsePathsV2
+]

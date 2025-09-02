@@ -737,6 +737,7 @@ entities:
     keyAspect: roboticAssetKey
     aspects:
       - roboticAssetInfo
+      - status
       - upstreamLineage
       - browsePaths
       - browsePathsV2
@@ -748,6 +749,7 @@ entities:
     keyAspect: roboticEntityKey
     aspects:
       - roboticEntityInfo
+      - status
       - upstreamLineage
       - browsePaths
       - browsePathsV2

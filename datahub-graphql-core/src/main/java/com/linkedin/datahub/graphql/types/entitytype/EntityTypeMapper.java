@@ -60,6 +60,10 @@ public class EntityTypeMapper {
           .put(EntityType.BUSINESS_ATTRIBUTE, Constants.BUSINESS_ATTRIBUTE_ENTITY_NAME)
           .put(EntityType.DATA_CONTRACT, Constants.DATA_CONTRACT_ENTITY_NAME)
           .put(EntityType.APPLICATION, Constants.APPLICATION_ENTITY_NAME)
+          .put(EntityType.ROBOTIC_SESSION, Constants.ROBOTIC_SESSION_ENTITY_NAME)
+          .put(EntityType.ROBOTIC_ASSET, Constants.ROBOTIC_ASSET_ENTITY_NAME)
+          .put(EntityType.ROBOTIC_ENTITY, Constants.ROBOTIC_ENTITY_ENTITY_NAME)
+          .put(EntityType.ROBOTIC_TABLE, Constants.ROBOTIC_TABLE_ENTITY_NAME)
           .build();
 
   private static final Map<String, EntityType> ENTITY_NAME_TO_TYPE =

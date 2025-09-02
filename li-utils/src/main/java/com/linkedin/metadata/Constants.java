@@ -423,6 +423,12 @@ public class Constants {
   public static final String DATA_CONTRACT_KEY_ASPECT_NAME = "dataContractKey";
   public static final String DATA_CONTRACT_STATUS_ASPECT_NAME = "dataContractStatus";
 
+  // Robotic entities
+  public static final String ROBOTIC_SESSION_ENTITY_NAME = "roboticSession";
+  public static final String ROBOTIC_ASSET_ENTITY_NAME = "roboticAsset";
+  public static final String ROBOTIC_ENTITY_ENTITY_NAME = "roboticEntity";
+  public static final String ROBOTIC_TABLE_ENTITY_NAME = "roboticTable";
+
   // Relationships
   public static final String IS_MEMBER_OF_GROUP_RELATIONSHIP_NAME = "IsMemberOfGroup";
   public static final String IS_MEMBER_OF_NATIVE_GROUP_RELATIONSHIP_NAME = "IsMemberOfNativeGroup";

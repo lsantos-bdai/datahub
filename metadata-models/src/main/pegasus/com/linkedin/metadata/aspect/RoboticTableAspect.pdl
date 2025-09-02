@@ -1,0 +1,24 @@
+namespace com.linkedin.metadata.aspect
+
+import com.linkedin.robotic.key.RoboticTableKey
+import com.linkedin.robotic.table.RoboticTableInfo
+import com.linkedin.common.Status
+import com.linkedin.structured.StructuredProperties
+import com.linkedin.common.BrowsePaths
+import com.linkedin.common.BrowsePathsV2
+import com.linkedin.dataset.UpstreamLineage
+import com.linkedin.schema.SchemaMetadata
+
+/**
+ * A union of all supported metadata aspects for a RoboticTable
+ */
+typeref RoboticTableAspect = union[
+  RoboticTableKey,
+  RoboticTableInfo,
+  Status,
+  StructuredProperties,
+  BrowsePaths,
+  BrowsePathsV2,
+  UpstreamLineage,
+  SchemaMetadata
+]

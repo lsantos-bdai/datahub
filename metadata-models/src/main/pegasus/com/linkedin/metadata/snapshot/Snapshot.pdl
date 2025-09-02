@@ -25,4 +25,8 @@ typeref Snapshot = union[
   DataHubPolicySnapshot,
   SchemaFieldSnapshot,
   DataHubRetentionSnapshot,
+  RoboticSessionSnapshot,
+  RoboticAssetSnapshot,
+  RoboticEntitySnapshot,
+  RoboticTableSnapshot
 ]

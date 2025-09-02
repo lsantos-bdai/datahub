@@ -1,0 +1,17 @@
+namespace com.linkedin.common
+
+/**
+ * Urn for a RoboticAsset entity.
+ */
+@java.class = "com.linkedin.common.urn.RoboticAssetUrn"
+@validate.`com.linkedin.common.validator.TypedUrnValidator` = {
+  "accessible" : true,
+  "owningTeam" : "datahub",
+  "entityType" : "roboticAsset",
+  "constructable" : true,
+  "namespace" : "li",
+  "name" : "RoboticAsset",
+  "doc" : "Urn for a RoboticAsset entity.",
+  "owners" : [ "urn:li:corpuser:datahub" ]
+}
+typeref RoboticAssetUrn = Urn
