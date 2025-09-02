@@ -276,6 +276,10 @@ import com.linkedin.datahub.graphql.types.dataprocessinst.DataProcessInstanceTyp
 import com.linkedin.datahub.graphql.types.dataprocessinst.mappers.DataProcessInstanceRunEventMapper;
 import com.linkedin.datahub.graphql.types.dataproduct.DataProductType;
 import com.linkedin.datahub.graphql.types.dataset.DatasetType;
+import com.linkedin.datahub.graphql.types.robotic.RoboticSessionType;
+import com.linkedin.datahub.graphql.types.robotic.RoboticAssetType;
+import com.linkedin.datahub.graphql.types.robotic.RoboticEntityType;
+import com.linkedin.datahub.graphql.types.robotic.RoboticTableType;
 import com.linkedin.datahub.graphql.types.dataset.VersionedDatasetType;
 import com.linkedin.datahub.graphql.types.dataset.mappers.DatasetProfileMapper;
 import com.linkedin.datahub.graphql.types.datatype.DataTypeType;
@@ -492,6 +496,12 @@ public class GmsGraphQLEngine {
   private final MetricUtils metricUtils;
 
   private final BusinessAttributeType businessAttributeType;
+  
+  // Robotic entity types
+  private final RoboticSessionType roboticSessionType;
+  private final RoboticAssetType roboticAssetType;
+  private final RoboticEntityType roboticEntityType;
+  private final RoboticTableType roboticTableType;
 
   /** A list of GraphQL Plugins that extend the core engine */
   private final List<GmsGraphQLPlugin> graphQLPlugins;
@@ -624,6 +634,13 @@ public class GmsGraphQLEngine {
     this.metricUtils = args.metricUtils;
 
     this.businessAttributeType = new BusinessAttributeType(entityClient);
+    
+    // Robotic entity types
+    this.roboticSessionType = new RoboticSessionType(entityClient);
+    this.roboticAssetType = new RoboticAssetType(entityClient);
+    this.roboticEntityType = new RoboticEntityType(entityClient);
+    this.roboticTableType = new RoboticTableType(entityClient);
+    
     // Init Lists
     this.entityTypes =
         new ArrayList<>(
@@ -675,7 +692,11 @@ public class GmsGraphQLEngine {
                 applicationType,
                 executionRequestType,
                 dataHubPageTemplateType,
-                dataHubPageModuleType));
+                dataHubPageModuleType,
+                roboticSessionType,
+                roboticAssetType,
+                roboticEntityType,
+                roboticTableType));
     this.loadableTypes = new ArrayList<>(entityTypes);
     this.loadableTypes.add(ingestionSourceType);
     // Extend loadable types with types from the plugins

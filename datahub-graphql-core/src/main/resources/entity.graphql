@@ -1363,6 +1363,26 @@ enum EntityType {
   An DataHub Page Module
   """
   DATAHUB_PAGE_MODULE
+
+  """
+  A Robotic Session Entity
+  """
+  ROBOTIC_SESSION
+
+  """
+  A Robotic Asset Entity
+  """
+  ROBOTIC_ASSET
+
+  """
+  A Robotic Entity
+  """
+  ROBOTIC_ENTITY
+
+  """
+  A Robotic Table Entity
+  """
+  ROBOTIC_TABLE
 }
 
 """
@@ -13911,4 +13931,409 @@ type PolicyEvaluationDetail {
   The reason for deny for this policy
   """
   reason: String!
+}
+
+"""
+A Robotic Session entity
+"""
+type RoboticSession implements Entity {
+  """
+  The primary key of the Robotic Session
+  """
+  urn: String!
+
+  """
+  The standard Entity Type
+  """
+  type: EntityType!
+
+  """
+  Properties of the Robotic Session
+  """
+  info: RoboticSessionInfo
+
+  """
+  Status of the entity
+  """
+  status: Status
+
+  """
+  Browse paths for the entity
+  """
+  browsePaths: [BrowsePath!]
+
+  """
+  Structured properties for the entity
+  """
+  structuredProperties: StructuredProperties
+}
+
+"""
+Properties of a Robotic Session
+"""
+type RoboticSessionInfo {
+  """
+  Name of the session
+  """
+  name: String!
+
+  """
+  Session identifier
+  """
+  sessionId: String!
+
+  """
+  Environment name
+  """
+  environment: String
+
+  """
+  Collection name
+  """
+  collection: String
+
+  """
+  Database name
+  """
+  databaseName: String
+
+  """
+  Start time of the session
+  """
+  startTime: Long
+
+  """
+  End time of the session
+  """
+  endTime: Long
+
+  """
+  Duration of the session in seconds
+  """
+  duration: Float
+
+  """
+  Number of assets captured
+  """
+  assetCount: Int
+
+  """
+  Number of entities captured
+  """
+  entityCount: Int
+
+  """
+  Metadata properties
+  """
+  metadata: String
+
+  """
+  Description
+  """
+  description: String
+
+  """
+  Tags associated with the session
+  """
+  tags: [String!]
+}
+
+"""
+A Robotic Asset entity
+"""
+type RoboticAsset implements Entity {
+  """
+  The primary key of the Robotic Asset
+  """
+  urn: String!
+
+  """
+  The standard Entity Type
+  """
+  type: EntityType!
+
+  """
+  Properties of the Robotic Asset
+  """
+  info: RoboticAssetInfo
+
+  """
+  Status of the entity
+  """
+  status: Status
+
+  """
+  Browse paths for the entity
+  """
+  browsePaths: [BrowsePath!]
+
+  """
+  Structured properties for the entity
+  """
+  structuredProperties: StructuredProperties
+}
+
+"""
+Properties of a Robotic Asset
+"""
+type RoboticAssetInfo {
+  """
+  Name of the asset
+  """
+  name: String!
+
+  """
+  Entity identifier this asset represents
+  """
+  entityId: String!
+
+  """
+  Table name this asset belongs to
+  """
+  tableName: String!
+
+  """
+  Base table name without version
+  """
+  tableBaseName: String!
+
+  """
+  Database name if applicable
+  """
+  databaseName: String
+
+  """
+  Timestamp when the asset was captured
+  """
+  capturedAt: Long!
+
+  """
+  Schema of the asset
+  """
+  schema: String
+
+  """
+  JSON properties of the asset
+  """
+  properties: String
+
+  """
+  Session ID this asset belongs to
+  """
+  sessionId: String
+
+  """
+  Description
+  """
+  description: String
+
+  """
+  Tags associated with the asset
+  """
+  tags: [String!]
+}
+
+"""
+A Robotic Entity
+"""
+type RoboticEntity implements Entity {
+  """
+  The primary key of the Robotic Entity
+  """
+  urn: String!
+
+  """
+  The standard Entity Type
+  """
+  type: EntityType!
+
+  """
+  Properties of the Robotic Entity
+  """
+  info: RoboticEntityInfo
+
+  """
+  Status of the entity
+  """
+  status: Status
+
+  """
+  Browse paths for the entity
+  """
+  browsePaths: [BrowsePath!]
+
+  """
+  Structured properties for the entity
+  """
+  structuredProperties: StructuredProperties
+}
+
+"""
+Properties of a Robotic Entity
+"""
+type RoboticEntityInfo {
+  """
+  Name of the entity
+  """
+  name: String!
+
+  """
+  Entity identifier
+  """
+  entityId: String!
+
+  """
+  Type of entity
+  """
+  type: String!
+
+  """
+  Table name
+  """
+  tableName: String
+
+  """
+  Database name
+  """
+  databaseName: String
+
+  """
+  JSON properties
+  """
+  properties: String
+
+  """
+  First time seen
+  """
+  firstSeenAt: Long
+
+  """
+  Last time seen
+  """
+  lastSeenAt: Long
+
+  """
+  Number of occurrences
+  """
+  occurrenceCount: Int
+
+  """
+  Sessions this entity appears in
+  """
+  sessions: [String!]
+
+  """
+  Description
+  """
+  description: String
+
+  """
+  Tags associated with the entity
+  """
+  tags: [String!]
+}
+
+"""
+A Robotic Table entity
+"""
+type RoboticTable implements Entity {
+  """
+  The primary key of the Robotic Table
+  """
+  urn: String!
+
+  """
+  The standard Entity Type
+  """
+  type: EntityType!
+
+  """
+  Properties of the Robotic Table
+  """
+  info: RoboticTableInfo
+
+  """
+  Schema metadata of the table
+  """
+  schemaMetadata: SchemaMetadata
+
+  """
+  Status of the entity
+  """
+  status: Status
+
+  """
+  Browse paths for the entity
+  """
+  browsePaths: [BrowsePath!]
+
+  """
+  Structured properties for the entity
+  """
+  structuredProperties: StructuredProperties
+}
+
+"""
+Properties of a Robotic Table
+"""
+type RoboticTableInfo {
+  """
+  Name of the table
+  """
+  name: String!
+
+  """
+  Full table name
+  """
+  tableName: String!
+
+  """
+  Base table name without version
+  """
+  tableBaseName: String!
+
+  """
+  Database name
+  """
+  databaseName: String
+
+  """
+  Schema URL
+  """
+  schemaUrl: String
+
+  """
+  Schema version
+  """
+  schemaVersion: String
+
+  """
+  Creation timestamp
+  """
+  createdAt: Long
+
+  """
+  Last update timestamp
+  """
+  updatedAt: Long
+
+  """
+  Number of fields in the table
+  """
+  fieldCount: Int
+
+  """
+  Number of records in the table
+  """
+  recordCount: Long
+
+  """
+  Description
+  """
+  description: String
+
+  """
+  Tags associated with the table
+  """
+  tags: [String!]
 }
