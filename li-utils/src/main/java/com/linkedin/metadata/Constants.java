@@ -547,5 +547,15 @@ public class Constants {
   // EntityPrivilegesResolver
   public static final Urn WILDCARD_URN = UrnUtils.getUrn("urn:li:allEntities:all");
 
+  // Robotic entity aspect names
+  public static final String ROBOTIC_SESSION_KEY_ASPECT_NAME = "roboticSessionKey";
+  public static final String ROBOTIC_SESSION_INFO_ASPECT_NAME = "roboticSessionInfo";
+  public static final String ROBOTIC_ASSET_KEY_ASPECT_NAME = "roboticAssetKey";
+  public static final String ROBOTIC_ASSET_INFO_ASPECT_NAME = "roboticAssetInfo";
+  public static final String ROBOTIC_ENTITY_KEY_ASPECT_NAME = "roboticEntityKey";
+  public static final String ROBOTIC_ENTITY_INFO_ASPECT_NAME = "roboticEntityInfo";
+  public static final String ROBOTIC_TABLE_KEY_ASPECT_NAME = "roboticTableKey";
+  public static final String ROBOTIC_TABLE_INFO_ASPECT_NAME = "roboticTableInfo";
+
   private Constants() {}
 }

@@ -86,7 +86,7 @@ public class RoboticEntityType implements SearchableEntityType<RoboticEntity, St
                   gmsResult == null
                       ? null
                       : DataFetcherResult.<RoboticEntity>newResult()
-                          .data(RoboticEntityMapper.map(gmsResult))
+                          .data(RoboticEntityMapper.map(context, gmsResult))
                           .build())
           .collect(Collectors.toList());
     } catch (Exception e) {
@@ -95,11 +95,11 @@ public class RoboticEntityType implements SearchableEntityType<RoboticEntity, St
   }
 
   @Override
-  public DataFetcherResult<com.linkedin.datahub.graphql.generated.SearchResults> search(
+  public com.linkedin.datahub.graphql.generated.SearchResults search(
       @Nonnull String query,
       @Nullable List<com.linkedin.datahub.graphql.generated.FacetFilterInput> filters,
       int start,
-      int count,
+      @Nullable Integer count,
       @Nonnull QueryContext context)
       throws Exception {
     final Map<String, String> facetFilters = ResolverUtils.buildFacetFilters(filters, Set.of());
@@ -111,9 +111,7 @@ public class RoboticEntityType implements SearchableEntityType<RoboticEntity, St
             facetFilters,
             start,
             count);
-    return DataFetcherResult.<com.linkedin.datahub.graphql.generated.SearchResults>newResult()
-        .data(UrnSearchResultsMapper.map(context, searchResult))
-        .build();
+    return UrnSearchResultsMapper.map(context, searchResult);
   }
 
   @Override
@@ -121,7 +119,7 @@ public class RoboticEntityType implements SearchableEntityType<RoboticEntity, St
       @Nonnull String query,
       @Nullable String field,
       @Nullable Filter filters,
-      int limit,
+      @Nullable Integer limit,
       @Nonnull QueryContext context)
       throws Exception {
     final com.linkedin.metadata.query.AutoCompleteResult result =
@@ -131,6 +129,6 @@ public class RoboticEntityType implements SearchableEntityType<RoboticEntity, St
             query,
             filters,
             limit);
-    return AutoCompleteResultsMapper.map(result);
+    return AutoCompleteResultsMapper.map(context, result);
   }
 }

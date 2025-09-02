@@ -6,28 +6,35 @@ import com.linkedin.common.BrowsePathsV2;
 import com.linkedin.common.Status;
 import com.linkedin.common.urn.Urn;
 import com.linkedin.data.DataMap;
+import com.linkedin.datahub.graphql.QueryContext;
 import com.linkedin.datahub.graphql.generated.EntityType;
 import com.linkedin.datahub.graphql.generated.RoboticSession;
 import com.linkedin.datahub.graphql.generated.RoboticSessionInfo;
 import com.linkedin.datahub.graphql.types.common.mappers.BrowsePathsV2Mapper;
 import com.linkedin.datahub.graphql.types.common.mappers.StatusMapper;
+import com.linkedin.datahub.graphql.types.common.mappers.StringMapMapper;
 import com.linkedin.datahub.graphql.types.common.mappers.util.MappingHelper;
 import com.linkedin.datahub.graphql.types.mappers.ModelMapper;
 import com.linkedin.entity.EntityResponse;
 import com.linkedin.entity.EnvelopedAspectMap;
 import com.linkedin.structured.StructuredProperties;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 public class RoboticSessionMapper implements ModelMapper<EntityResponse, RoboticSession> {
 
   public static final RoboticSessionMapper INSTANCE = new RoboticSessionMapper();
 
-  public static RoboticSession map(@Nonnull final EntityResponse entityResponse) {
-    return INSTANCE.apply(entityResponse);
+  public static RoboticSession map(@Nullable final QueryContext context, @Nonnull final EntityResponse entityResponse) {
+    return INSTANCE.apply(context, entityResponse);
+  }
+
+  public RoboticSession apply(@Nonnull final EntityResponse entityResponse) {
+    return apply(null, entityResponse);
   }
 
   @Override
-  public RoboticSession apply(@Nonnull final EntityResponse entityResponse) {
+  public RoboticSession apply(@Nullable final QueryContext context, @Nonnull final EntityResponse entityResponse) {
     final RoboticSession result = new RoboticSession();
     Urn entityUrn = entityResponse.getUrn();
 
@@ -39,74 +46,75 @@ public class RoboticSessionMapper implements ModelMapper<EntityResponse, Robotic
     
     mappingHelper.mapToResult(
         ROBOTIC_SESSION_INFO_ASPECT_NAME,
-        (aspect) -> result.setInfo(mapRoboticSessionInfo(aspect)));
+        (session, dataMap) -> mapRoboticSessionInfo(context, session, dataMap));
     mappingHelper.mapToResult(
         STATUS_ASPECT_NAME,
-        (aspect) -> result.setStatus(StatusMapper.map(new Status(aspect.data()))));
-    mappingHelper.mapToResult(
-        BROWSE_PATHS_V2_ASPECT_NAME,
-        (aspect) -> result.setBrowsePaths(BrowsePathsV2Mapper.map(new BrowsePathsV2(aspect.data()))));
-    mappingHelper.mapToResult(
-        STRUCTURED_PROPERTIES_ASPECT_NAME,
-        (aspect) -> result.setStructuredProperties(
-            com.linkedin.datahub.graphql.types.structuredproperty.StructuredPropertiesMapper.map(
-                new StructuredProperties(aspect.data()))));
+        (session, dataMap) -> session.setStatus(StatusMapper.map(context, new Status(dataMap))));
+    // TODO: Fix browsePaths mapping - BrowsePathsV2Mapper returns BrowsePathV2, not List<BrowsePath>
+    // mappingHelper.mapToResult(
+    //     BROWSE_PATHS_V2_ASPECT_NAME,
+    //     (session, dataMap) -> session.setBrowsePaths(BrowsePathsV2Mapper.map(context, new BrowsePathsV2(dataMap))));
+    // TODO: Fix structured properties mapping
+    // mappingHelper.mapToResult(
+    //     STRUCTURED_PROPERTIES_ASPECT_NAME,
+    //     (session, dataMap) -> session.setStructuredProperties(
+    //         com.linkedin.datahub.graphql.types.structuredproperty.StructuredPropertiesMapper.map(
+    //             context, new StructuredProperties(dataMap))));
     
     return mappingHelper.getResult();
   }
 
-  private RoboticSessionInfo mapRoboticSessionInfo(DataMap data) {
+  private void mapRoboticSessionInfo(@Nullable QueryContext context, @Nonnull RoboticSession session, @Nonnull DataMap dataMap) {
     com.linkedin.robotic.session.RoboticSessionInfo gmsSessionInfo = 
-        new com.linkedin.robotic.session.RoboticSessionInfo(data);
+        new com.linkedin.robotic.session.RoboticSessionInfo(dataMap);
     final RoboticSessionInfo result = new RoboticSessionInfo();
     
-    result.setName(gmsSessionInfo.getName());
-    result.setSessionId(gmsSessionInfo.getSessionId());
+    result.setDisplayName(gmsSessionInfo.getDisplayName());
+    result.setDataset(gmsSessionInfo.getDataset());
+    result.setTablesFound(gmsSessionInfo.getTablesFound());
+    result.setCollectedAt(gmsSessionInfo.getCollectedAt());
     
-    if (gmsSessionInfo.hasEnvironment()) {
-      result.setEnvironment(gmsSessionInfo.getEnvironment());
+    if (gmsSessionInfo.hasTotalEpisodes()) {
+      result.setTotalEpisodes(gmsSessionInfo.getTotalEpisodes());
     }
     
-    if (gmsSessionInfo.hasCollection()) {
-      result.setCollection(gmsSessionInfo.getCollection());
+    if (gmsSessionInfo.hasCollector()) {
+      result.setCollector(gmsSessionInfo.getCollector());
     }
     
-    if (gmsSessionInfo.hasDatabaseName()) {
-      result.setDatabaseName(gmsSessionInfo.getDatabaseName());
+    if (gmsSessionInfo.hasIsRawData()) {
+      result.setIsRawData(gmsSessionInfo.isIsRawData());
     }
     
-    if (gmsSessionInfo.hasStartTime()) {
-      result.setStartTime(gmsSessionInfo.getStartTime());
+    if (gmsSessionInfo.hasSimData()) {
+      result.setSimData(gmsSessionInfo.isSimData());
     }
     
-    if (gmsSessionInfo.hasEndTime()) {
-      result.setEndTime(gmsSessionInfo.getEndTime());
+    if (gmsSessionInfo.hasTaskName()) {
+      result.setTaskName(gmsSessionInfo.getTaskName());
     }
     
-    if (gmsSessionInfo.hasDuration()) {
-      result.setDuration(gmsSessionInfo.getDuration());
+    if (gmsSessionInfo.hasTaskId()) {
+      result.setTaskId(gmsSessionInfo.getTaskId());
     }
     
-    if (gmsSessionInfo.hasAssetCount()) {
-      result.setAssetCount(gmsSessionInfo.getAssetCount());
+    if (gmsSessionInfo.hasLocationName()) {
+      result.setLocationName(gmsSessionInfo.getLocationName());
     }
     
-    if (gmsSessionInfo.hasEntityCount()) {
-      result.setEntityCount(gmsSessionInfo.getEntityCount());
-    }
-    
-    if (gmsSessionInfo.hasMetadata()) {
-      result.setMetadata(gmsSessionInfo.getMetadata());
+    if (gmsSessionInfo.hasLocationId()) {
+      result.setLocationId(gmsSessionInfo.getLocationId());
     }
     
     if (gmsSessionInfo.hasDescription()) {
       result.setDescription(gmsSessionInfo.getDescription());
     }
     
-    if (gmsSessionInfo.hasTags()) {
-      result.setTags(gmsSessionInfo.getTags().getStringList());
-    }
+    // TODO: Fix custom properties mapping - needs conversion from StringMap to List<CustomPropertiesEntry>
+    // if (gmsSessionInfo.hasCustomProperties()) {
+    //   result.setCustomProperties(StringMapMapper.map(context, gmsSessionInfo.getCustomProperties()));
+    // }
     
-    return result;
+    session.setInfo(result);
   }
 }

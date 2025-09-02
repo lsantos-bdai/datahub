@@ -1363,26 +1363,6 @@ enum EntityType {
   An DataHub Page Module
   """
   DATAHUB_PAGE_MODULE
-
-  """
-  A Robotic Session Entity
-  """
-  ROBOTIC_SESSION
-
-  """
-  A Robotic Asset Entity
-  """
-  ROBOTIC_ASSET
-
-  """
-  A Robotic Entity
-  """
-  ROBOTIC_ENTITY
-
-  """
-  A Robotic Table Entity
-  """
-  ROBOTIC_TABLE
 }
 
 """
@@ -13973,69 +13953,74 @@ Properties of a Robotic Session
 """
 type RoboticSessionInfo {
   """
-  Name of the session
+  Display name of the session
   """
-  name: String!
+  displayName: String!
 
   """
-  Session identifier
+  Dataset identifier
   """
-  sessionId: String!
+  dataset: String!
 
   """
-  Environment name
+  Number of tables found in this session
   """
-  environment: String
+  tablesFound: Int!
 
   """
-  Collection name
+  Timestamp when the session was collected
   """
-  collection: String
+  collectedAt: Long!
 
   """
-  Database name
+  Total number of episodes in the session
   """
-  databaseName: String
+  totalEpisodes: Int
 
   """
-  Start time of the session
+  Collector identifier
   """
-  startTime: Long
+  collector: String
 
   """
-  End time of the session
+  Whether this is raw data
   """
-  endTime: Long
+  isRawData: Boolean
 
   """
-  Duration of the session in seconds
+  Whether this is simulation data
   """
-  duration: Float
+  simData: Boolean
 
   """
-  Number of assets captured
+  Task name associated with the session
   """
-  assetCount: Int
+  taskName: String
 
   """
-  Number of entities captured
+  Task identifier
   """
-  entityCount: Int
+  taskId: String
 
   """
-  Metadata properties
+  Location name where the session was collected
   """
-  metadata: String
+  locationName: String
 
   """
-  Description
+  Location identifier
+  """
+  locationId: String
+
+  """
+  Description of the session
   """
   description: String
 
   """
-  Tags associated with the session
+  Custom properties
   """
-  tags: [String!]
+  customProperties: [CustomPropertiesEntry!]
 }
 
 """
@@ -14108,29 +14093,14 @@ type RoboticAssetInfo {
   capturedAt: Long!
 
   """
-  Schema of the asset
+  JSON string containing all dynamic properties
   """
-  schema: String
+  properties: String!
 
   """
-  JSON properties of the asset
+  References to other assets
   """
-  properties: String
-
-  """
-  Session ID this asset belongs to
-  """
-  sessionId: String
-
-  """
-  Description
-  """
-  description: String
-
-  """
-  Tags associated with the asset
-  """
-  tags: [String!]
+  assetReferences: [Entity!]
 }
 
 """
@@ -14173,64 +14143,39 @@ Properties of a Robotic Entity
 """
 type RoboticEntityInfo {
   """
-  Name of the entity
+  Canonical name of the entity
   """
-  name: String!
+  canonicalName: String!
 
   """
-  Entity identifier
+  Table name this entity belongs to
   """
-  entityId: String!
+  tableName: String!
 
   """
-  Type of entity
+  Total number of sessions this entity appears in
   """
-  type: String!
+  totalSessions: Int!
 
   """
-  Table name
+  Total number of snapshots for this entity
   """
-  tableName: String
+  totalSnapshots: Int!
 
   """
-  Database name
+  Timestamp when entity was first seen
   """
-  databaseName: String
+  firstSeen: Long!
 
   """
-  JSON properties
+  Timestamp when entity was last seen
   """
-  properties: String
+  lastSeen: Long!
 
   """
-  First time seen
+  Snapshots of this entity across sessions
   """
-  firstSeenAt: Long
-
-  """
-  Last time seen
-  """
-  lastSeenAt: Long
-
-  """
-  Number of occurrences
-  """
-  occurrenceCount: Int
-
-  """
-  Sessions this entity appears in
-  """
-  sessions: [String!]
-
-  """
-  Description
-  """
-  description: String
-
-  """
-  Tags associated with the entity
-  """
-  tags: [String!]
+  snapshots: [Entity!]
 }
 
 """
@@ -14278,62 +14223,37 @@ Properties of a Robotic Table
 """
 type RoboticTableInfo {
   """
-  Name of the table
+  Display name of the table
   """
-  name: String!
+  displayName: String!
 
   """
-  Full table name
+  Base name without version suffix
   """
-  tableName: String!
+  baseName: String!
 
   """
-  Base table name without version
+  Current version of the table
   """
-  tableBaseName: String!
+  currentVersion: String!
 
   """
-  Database name
+  Whether this table has a schema definition
   """
-  databaseName: String
+  hasSchema: Boolean!
 
   """
-  Schema URL
+  Timestamp when table was last updated
   """
-  schemaUrl: String
+  lastUpdated: Long!
 
   """
-  Schema version
+  Path to schema in Google Cloud Storage
   """
-  schemaVersion: String
+  gcsPath: String
 
   """
-  Creation timestamp
+  BigQuery table reference
   """
-  createdAt: Long
-
-  """
-  Last update timestamp
-  """
-  updatedAt: Long
-
-  """
-  Number of fields in the table
-  """
-  fieldCount: Int
-
-  """
-  Number of records in the table
-  """
-  recordCount: Long
-
-  """
-  Description
-  """
-  description: String
-
-  """
-  Tags associated with the table
-  """
-  tags: [String!]
+  bigqueryTable: String
 }
